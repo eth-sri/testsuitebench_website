@@ -142,6 +142,20 @@ async function loadSubmission(source, trajectoryUrl, instance) {
   }
 }
 
+function submissionSourceCode(path, content) {
+  const code = traceElement("code", content);
+  const filename = path.split("/").pop().toLowerCase();
+  const extension = filename.includes(".") ? filename.split(".").pop() : "";
+  const language = filename === "gnumakefile" || filename === "makefile" ? "makefile" : extension;
+  const highlighter = globalThis.hljs;
+  if (language && highlighter?.getLanguage(language)) {
+    code.classList.add(`language-${language}`);
+    highlighter.highlightElement(code);
+    if (code.textContent !== content) code.textContent = content;
+  }
+  return code;
+}
+
 function renderSubmission(container, files) {
   if (!files.size) {
     container.append(traceElement("p", "The archive contains no test-suite files to display."));
@@ -204,7 +218,7 @@ function renderSubmission(container, files) {
       source.replaceChildren(traceElement("p", "A text preview is available for UTF-8 files up to 1 MiB."));
     } else {
       const code = traceElement("pre");
-      code.append(traceElement("code", content));
+      code.append(submissionSourceCode(path, content));
       const gutter = traceElement("span", content.split("\n").map((_, index) => index + 1).join("\n"));
       gutter.className = "submission-gutter";
       gutter.setAttribute("aria-hidden", "true");

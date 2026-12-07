@@ -1,4 +1,5 @@
 const roleLabels = { user: "Task prompt", assistant: "Assistant", tool: "Tool result", system: "System" };
+const roleIcons = { user: "📋", assistant: "🤖", "tool-call": "⌨️", tool: "📤", system: "⚙️" };
 
 function traceElement(tag, text) {
   const element = document.createElement(tag);
@@ -12,6 +13,15 @@ function traceBlock(text, label, compact = false) {
   block.setAttribute("aria-label", label);
   if (compact) block.className = "trace-tool-output";
   return block;
+}
+
+function traceEntryHeading(tag, label, role) {
+  const heading = traceElement(tag);
+  const icon = traceElement("span", roleIcons[role] ?? "💬");
+  icon.className = "trace-role-icon";
+  icon.setAttribute("aria-hidden", "true");
+  heading.append(icon, label);
+  return heading;
 }
 
 function traceText(value) {
@@ -42,14 +52,25 @@ function renderTrace(messages) {
     const standaloneCall = !body && calls.length === 1;
     const item = traceElement("li");
     const card = traceElement("article");
-    card.append(traceElement("h3", standaloneCall ? `${title} · ${calls[0].function?.name ?? "Tool call"}` : title));
+    const role = !body && calls.length ? "tool-call" : message.role;
+    const label = standaloneCall ? `${title} · ${calls[0].function?.name ?? "Tool call"}` : title;
+    card.dataset.role = role;
+    card.append(traceEntryHeading("h3", label, role));
     if (body) card.append(traceBlock(body, title, message.role === "tool"));
     for (const call of calls) {
       const name = call.function?.name ?? "Tool call";
       const args = toolArguments(call);
       if (call.id) toolNames.set(call.id, name);
-      if (!standaloneCall) card.append(traceElement("h4", name));
-      card.append(traceBlock(traceText(args.command ?? args.CommandLine ?? args), name));
+      const block = traceBlock(traceText(args.command ?? args.CommandLine ?? args), name);
+      if (standaloneCall) {
+        card.append(block);
+      } else {
+        const group = traceElement("div");
+        group.className = "trace-call";
+        group.dataset.role = "tool-call";
+        group.append(traceEntryHeading("h4", name, "tool-call"), block);
+        card.append(group);
+      }
     }
     item.append(card);
     steps.append(item);
