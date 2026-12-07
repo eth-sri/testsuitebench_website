@@ -82,6 +82,9 @@ thead th.group { text-align: center; font-weight: 500; color: var(--muted); }
 thead tr:last-child th:nth-child(n+3), tbody td:nth-child(n+3) { text-align: right; }
 tbody td:nth-child(3) { font-weight: 600; }
 tbody td:nth-child(n+4) { color: var(--muted); }
+@media (hover: hover) {
+  #leaderboard tbody tr:hover > td { background-color: var(--accent-soft); }
+}
 
 /* Cost and mutation score */
 .cost-score-title-row {
@@ -213,7 +216,7 @@ h3 { font-size: 1.15rem; margin: 28px 0 8px; }
   content: attr(data-tip);
   position: absolute; left: 0; bottom: 100%; margin-bottom: 4px;
   background: var(--fg); color: #fff; font-size: 0.8rem; padding: 4px 8px; border-radius: 4px;
-  opacity: 0; pointer-events: none; transition: opacity .1s; z-index: 1;
+  opacity: 0; pointer-events: none; transition: opacity .1s; z-index: 3;
 }
 .model:hover::after { opacity: 1; }
 
