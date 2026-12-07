@@ -77,7 +77,7 @@ function histogram(rows, metric) {
   return figure;
 }
 
-function instanceRow(instance) {
+function instanceRow(instance, run) {
   const row = element("tr");
   const name = element("th");
   name.scope = "row";
@@ -89,6 +89,7 @@ function instanceRow(instance) {
     const value = numericValue(instance[key]);
     row.append(element("td", "", value === null ? "—" : value.toFixed(digits)));
   }
+  row.insertCell().append(traceLink(run, instance.instance_id));
   return row;
 }
 
@@ -111,7 +112,7 @@ function renderModel() {
   document.querySelector("#instance-csv").href = `data/${run}.csv`;
   renderResultTable(document.querySelector("#instance-rows").closest("table"), rows, {
     nameKey: "instance_id",
-    rowElement: instanceRow,
+    rowElement: (instance) => instanceRow(instance, run),
   });
   document.querySelector("#model-results").hidden = false;
   status.hidden = true;

@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Model analysis · TestSuiteBench</title>
-  <link rel="stylesheet" href="static/css/style.css?v=16">
+  <link rel="stylesheet" href="static/css/style.css?v=17">
   <script defer src="static/data/model-data.js?v=1"></script>
-  <script defer src="static/js/result-table.js?v=1"></script>
-  <script defer src="static/js/model.js?v=5"></script>
+  <script defer src="static/js/result-table.js?v=2"></script>
+  <script defer src="static/js/model.js?v=6"></script>
 </head>
 <body class="analysis-page">
   <header>
@@ -36,11 +36,13 @@
             <colgroup span="1"></colgroup>
             <colgroup span="4"></colgroup>
             <colgroup span="1"></colgroup>
+            <colgroup span="1"></colgroup>
             <thead>
               <tr>
                 <th rowspan="2" scope="col" aria-sort="ascending"><button type="button" data-sort="instance_id">Instance<span aria-hidden="true"></span></button></th>
                 <th colspan="4" class="group" scope="colgroup">Test generation</th>
                 <th class="group" scope="colgroup">Code generation</th>
+                <th rowspan="2" scope="col">Trace</th>
               </tr>
               <tr>
                 <th scope="col"><button type="button" data-sort="testgen_mutation_score_pct">Mutation score (%)<span aria-hidden="true"></span></button></th>
