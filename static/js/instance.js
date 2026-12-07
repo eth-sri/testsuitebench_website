@@ -1,0 +1,84 @@
+const instanceMetrics = [
+  ["score", "testgen_mutation_score_pct", 1],
+  ["cost", "testgen_cost_usd", 2],
+  ["time", "testgen_generation_minutes", 2],
+];
+const modelIcons = {
+  claude: "claude",
+  deepseek: "deepseek",
+  gemini: "gemini",
+  gpt: "codex",
+};
+
+function instanceModelRow(run) {
+  const row = document.createElement("tr");
+  const name = document.createElement("th");
+  name.scope = "row";
+  const link = document.createElement("a");
+  link.className = "instance-model-link";
+  link.href = run.href;
+  if (run.icon) {
+    const icon = document.createElement("img");
+    icon.src = run.icon;
+    icon.alt = "";
+    link.append(icon);
+  }
+  link.append(run.name);
+  name.append(link);
+  row.append(name);
+  for (const [key, , digits] of instanceMetrics) {
+    const cell = row.insertCell();
+    cell.textContent = run[key] === null ? "—" : run[key].toFixed(digits);
+  }
+  return row;
+}
+
+function renderInstance() {
+  const id = new URLSearchParams(window.location.search).get("id");
+  const status = document.querySelector("#instance-status");
+  if (!id) {
+    status.textContent = "Choose an instance from a model’s results table.";
+    return;
+  }
+  if (typeof modelInstanceData === "undefined") {
+    status.textContent = "Instance results could not be loaded.";
+    return;
+  }
+
+  const { fields, runs } = modelInstanceData;
+  const idColumn = fields.indexOf("instance_id");
+  const modelRuns = [];
+  for (const [slug, run] of Object.entries(runs)) {
+    const row = run.rows.find((values) => values[idColumn] === id);
+    if (!row) continue;
+    const [modelName, reasoning] = slug.split("_");
+    const provider = modelName.split("-", 1)[0];
+    const icon = modelIcons[provider];
+    const result = {
+      name: run.name,
+      modelName,
+      reasoning,
+      icon: icon ? `static/images/logos/${icon}.svg` : null,
+      href: `model.html?run=${encodeURIComponent(slug)}`,
+    };
+    for (const [key, field] of instanceMetrics) result[key] = numericValue(row[fields.indexOf(field)]);
+    modelRuns.push(result);
+  }
+  if (!modelRuns.length) {
+    status.textContent = "No results found for this instance.";
+    return;
+  }
+
+  document.querySelector("#instance-name").textContent = id;
+  document.title = `${id} · TestSuiteBench`;
+  document.querySelector("#instance-results").hidden = false;
+  renderResultTable(document.querySelector("#instance-models"), modelRuns, {
+    nameKey: "name",
+    rowElement: instanceModelRow,
+  });
+  const plotted = modelRuns.filter((run) => instanceMetrics.every(([key]) => run[key] !== null));
+  if (plotted.length) renderCostScoreChart(document.querySelector("#cost-score"), plotted, { byInstance: true });
+  status.hidden = true;
+}
+
+renderInstance();
