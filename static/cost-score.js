@@ -39,9 +39,8 @@ const minScore = Math.floor((Math.min(...runs.map((run) => run.score)) - 2) / 10
 const maxScore = Math.ceil((Math.max(...runs.map((run) => run.score)) + 2) / 10) * 10;
 const logMin = Math.log10(minCost / 1.2);
 const logMax = Math.log10(maxCost * 1.2);
-const timeStep = 10;
-const minTime = Math.floor(Math.min(...runs.map((run) => run.time)) / timeStep) * timeStep;
-const maxTime = (Math.floor(Math.max(...runs.map((run) => run.time)) / timeStep) + 1) * timeStep;
+const logMinTime = Math.log2(Math.min(...runs.map((run) => run.time)) / 1.2);
+const logMaxTime = Math.log2(Math.max(...runs.map((run) => run.time)) * 1.2);
 const costTicks = [];
 for (let power = Math.floor(logMin); power <= Math.ceil(logMax); power += 1) {
   for (const multiplier of [1, 3]) {
@@ -50,7 +49,8 @@ for (let power = Math.floor(logMin); power <= Math.ceil(logMax); power += 1) {
   }
 }
 const timeTicks = [];
-for (let time = minTime; time <= maxTime; time += timeStep) {
+for (let power = Math.ceil(logMinTime); power <= Math.floor(logMaxTime); power += 1) {
+  const time = 2 ** power;
   timeTicks.push([time, `${time} min`]);
 }
 const axes = {
@@ -61,8 +61,8 @@ const axes = {
     ticks: costTicks,
   },
   time: {
-    name: "Average time per instance in minutes",
-    scale: (time) => (time - minTime) / (maxTime - minTime),
+    name: "Average time per instance in minutes (log scale)",
+    scale: (time) => (Math.log2(time) - logMinTime) / (logMaxTime - logMinTime),
     format: (time) => `${time.toFixed(1)} min`,
     ticks: timeTicks,
   },
