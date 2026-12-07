@@ -42,37 +42,64 @@ function histogram(rows, metric) {
   caption.append(element("span", "", `Mean ${metric.mean(mean)}`));
   figure.append(element("div", "histogram-axis-label", "Instances"));
 
-  const count = 10;
-  const width = metric.binWidth ?? binWidth(Math.max(...values), count);
-  const edges = Array.from({ length: count + 1 }, (_, index) => Number((index * width).toPrecision(10)));
+  const variance = values.reduce((sum, value) => sum + (value - mean) ** 2, 0) / values.length;
+  const outlierThreshold = mean + 3 * Math.sqrt(variance);
+  const outliers = metric.binWidth ? [] : values.filter((value) => value > outlierThreshold).sort((a, b) => a - b);
+  const regularValues = outliers.length ? values.filter((value) => value <= outlierThreshold) : values;
+  const max = Math.max(...regularValues);
+  const width = metric.binWidth ?? binWidth(max, 16);
+  const count = metric.binWidth ? 10 : Math.max(1, Math.ceil(Number((max / width).toPrecision(10))));
+  const roundedCutoff = Number((count * width).toPrecision(10));
+  // Keep the displayed cutoff between the inliers and outliers if rounding would cross the gap.
+  const cutoff = outliers.length && roundedCutoff >= outliers[0] ? outlierThreshold : roundedCutoff;
+  const edges = Array.from({ length: count + 1 }, (_, index) => Number((index * cutoff / count).toPrecision(10)));
+  const formatValue = (value) => Number(value.toPrecision(6));
   const bins = Array(count).fill(0);
-  for (const value of values) {
+  for (const value of regularValues) {
     const upper = edges.findIndex((edge, index) => index > 0 && value < edge);
     bins[upper === -1 ? count - 1 : upper - 1] += 1;
   }
-  const peak = Math.ceil(Math.max(...bins) / 2) * 2;
+  const peak = Math.ceil(Math.max(outliers.length, ...bins) / 2) * 2;
   const chart = element("div", "histogram-chart");
   chart.setAttribute("role", "img");
   const yTicks = element("div", "histogram-y-ticks");
   for (const tick of [peak, peak / 2, 0]) yTicks.append(element("span", "", tick));
   const bars = element("div", "histogram-bars");
-  const descriptions = bins.map((frequency, index) => {
-    const lower = edges[index];
-    const upper = edges[index + 1];
-    const range = index === count - 1 ? `${lower} to ${upper}` : `${lower} to under ${upper}`;
-    const description = `${range}\u2009·\u2009${frequency} ${frequency === 1 ? "instance" : "instances"}`;
+  bars.style.gridTemplateColumns = `repeat(${count}, minmax(0, 1fr))`;
+  function addBar(container, frequency, range, detail = "") {
+    const description = `${range}\u2009·\u2009${frequency} ${frequency === 1 ? "instance" : "instances"}${detail}`;
     const bar = element("div", "histogram-bar");
     bar.style.setProperty("--bar-height", `${100 * frequency / peak}%`);
     bar.title = description;
-    bars.append(bar);
+    container.append(bar);
     return description;
+  }
+  const descriptions = bins.map((frequency, index) => {
+    const lower = formatValue(edges[index]);
+    const upper = formatValue(edges[index + 1]);
+    const range = index === count - 1 ? `${lower} to ${upper}` : `${lower} to under ${upper}`;
+    return addBar(bars, frequency, range);
   });
-  chart.setAttribute("aria-label", `${metric.label}. ${descriptions.join("; ")}`);
   const xTicks = element("div", "histogram-x-ticks");
-  for (let index = 0; index <= count; index += 2) {
-    xTicks.append(element("span", "", edges[index]));
+  const maxTickIntervals = edges.some((edge) => String(formatValue(edge)).length > 4) ? 2 : 4;
+  const tickCount = metric.binWidth ? 5 : Math.min(count, maxTickIntervals);
+  for (let tick = 0; tick <= tickCount; tick += 1) {
+    const index = Math.round(tick * count / tickCount);
+    const label = element("span", "", formatValue(edges[index]));
+    label.style.left = `${100 * index / count}%`;
+    xTicks.append(label);
   }
   chart.append(yTicks, bars, xTicks);
+  if (outliers.length) {
+    const tail = element("div", "histogram-bars histogram-overflow");
+    const label = element("span", "histogram-overflow-label", `>${formatValue(cutoff)}`);
+    const detail = `\nValues:\n${outliers.join("\n")}`;
+    const description = addBar(tail, outliers.length, `Over ${formatValue(cutoff)}`, detail);
+    label.title = description;
+    descriptions.push(description);
+    chart.append(tail, label);
+  }
+  chart.setAttribute("aria-label", `${metric.label}. ${descriptions.join("; ")}`);
   figure.append(chart);
   return figure;
 }

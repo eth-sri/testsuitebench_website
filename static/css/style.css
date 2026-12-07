@@ -247,12 +247,13 @@ h3 { font-size: 1.15rem; margin: 28px 0 8px; }
 .histogram-axis-label { margin: 12px 0 6px; }
 .histogram-chart {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-columns: auto minmax(0, 1fr) auto;
   column-gap: 6px;
   line-height: 1;
   margin-right: 8px;
 }
 .histogram-y-ticks {
+  grid-area: 1 / 1;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -260,8 +261,8 @@ h3 { font-size: 1.15rem; margin: 28px 0 8px; }
   margin-block: -0.5em;
 }
 .histogram-bars {
+  grid-area: 1 / 2;
   display: grid;
-  grid-template-columns: repeat(10, minmax(0, 1fr));
   height: 108px;
   border-bottom: 1px solid var(--muted);
   border-top: 1px solid var(--border);
@@ -276,12 +277,16 @@ h3 { font-size: 1.15rem; margin: 28px 0 8px; }
   background: #bf6b22;
 }
 .histogram-x-ticks {
-  grid-column: 2;
-  display: flex;
-  justify-content: space-between;
+  grid-area: 2 / 2;
+  position: relative;
+  height: 1em;
   margin-top: 6px;
 }
-.histogram-x-ticks span { width: 0; display: flex; justify-content: center; }
+.histogram-x-ticks span { position: absolute; transform: translateX(-50%); }
+.histogram-x-ticks span:last-child { transform: translateX(-100%); }
+.histogram-overflow { grid-area: 1 / 3; }
+.histogram-overflow .histogram-bar::before { background: #59636e; }
+.histogram-overflow-label { grid-area: 2 / 3; margin-top: 6px; padding-inline: 4px; text-align: center; }
 .instance-summary {
   display: flex;
   flex-wrap: wrap;
@@ -427,7 +432,14 @@ h3 { font-size: 1.15rem; margin: 28px 0 8px; }
 .submission-explorer button:hover, .submission-explorer button[aria-pressed="true"] { background: var(--accent-soft); }
 .submission-explorer button[aria-pressed="true"] { font-weight: 600; box-shadow: inset 2px 0 var(--link); }
 .submission-viewer h3 { background: var(--soft); border-bottom: 1px solid var(--border); }
-.submission-source { max-height: 27rem; min-height: 12rem; overflow: auto; }
+.submission-viewer { min-width: 0; }
+.submission-source {
+  max-height: 27rem;
+  min-height: 12rem;
+  overflow: auto;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
 .submission-source p { margin: 8px 12px; color: var(--muted); font-size: 0.9rem; }
 .submission-code { display: flex; align-items: stretch; width: max-content; min-width: 100%; }
 .submission-source pre, .submission-gutter {
@@ -476,4 +488,6 @@ h3 { font-size: 1.15rem; margin: 28px 0 8px; }
   .submission-browser { grid-template-columns: minmax(0, 1fr); }
   .submission-explorer { border-right: 0; border-bottom: 1px solid var(--border); }
   .submission-explorer > ul { max-height: 10rem; }
+  .submission-source { max-height: min(19rem, 45svh); min-height: min(6rem, 45svh); }
+  .submission-source pre, .submission-gutter { padding: 6px 8px; font-size: 0.75rem; }
 }
