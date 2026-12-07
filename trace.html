@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Test generation trace · TestSuiteBench</title>
+  <link rel="stylesheet" href="static/css/style.css?v=21">
+  <script defer src="static/data/model-data.js?v=1"></script>
+  <script defer src="static/data/trajectory-index.js?v=1"></script>
+  <script defer src="static/js/submission.js?v=4"></script>
+  <script defer src="static/js/trace.js?v=8"></script>
+</head>
+<body class="analysis-page trace-page">
+  <header>
+    <a href="index.html">TestSuiteBench</a>
+  </header>
+  <main>
+    <p class="back-link"><a href="index.html#leaderboard">← Back to leaderboard</a></p>
+    <div class="trace-heading">
+      <h1>Test generation trace</h1>
+      <a id="trace-source" href="static/data/trajectory-index.js">Trajectory index</a>
+    </div>
+    <div id="trace-context" hidden>
+      <dl class="trace-context">
+        <div>
+          <dt>Model</dt>
+          <dd><a id="trace-model"></a></dd>
+        </div>
+        <div>
+          <dt>Instance</dt>
+          <dd><a id="trace-instance"></a></dd>
+        </div>
+      </dl>
+    </div>
+    <p id="trace-status" class="note" role="status"></p>
+    <noscript><p>Enable JavaScript to load the trace from Hugging Face.</p></noscript>
+
+    <section id="submission" aria-labelledby="submission-title" hidden>
+      <h2 id="submission-title">Submission files</h2>
+      <p id="submission-status" class="note" role="status"></p>
+      <div id="trace-files"></div>
+    </section>
+    <section id="trace-results" aria-labelledby="trajectory-title" hidden>
+      <h2 id="trajectory-title">Trajectory</h2>
+      <ol id="trace-messages" class="trace-messages"></ol>
+    </section>
+  </main>
+</body>
+</html>

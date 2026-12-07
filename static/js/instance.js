@@ -10,7 +10,7 @@ const modelIcons = {
   gpt: "codex",
 };
 
-function instanceModelRow(run) {
+function instanceModelRow(run, instance) {
   const row = document.createElement("tr");
   const name = document.createElement("th");
   name.scope = "row";
@@ -30,6 +30,7 @@ function instanceModelRow(run) {
     const cell = row.insertCell();
     cell.textContent = run[key] === null ? "—" : run[key].toFixed(digits);
   }
+  row.insertCell().append(traceLink(run.slug, instance));
   return row;
 }
 
@@ -55,6 +56,7 @@ function renderInstance() {
     const provider = modelName.split("-", 1)[0];
     const icon = modelIcons[provider];
     const result = {
+      slug,
       name: run.name,
       modelName,
       reasoning,
@@ -74,7 +76,7 @@ function renderInstance() {
   document.querySelector("#instance-results").hidden = false;
   renderResultTable(document.querySelector("#instance-models"), modelRuns, {
     nameKey: "name",
-    rowElement: instanceModelRow,
+    rowElement: (run) => instanceModelRow(run, id),
   });
   const plotted = modelRuns.filter((run) => instanceMetrics.every(([key]) => run[key] !== null));
   if (plotted.length) renderCostScoreChart(document.querySelector("#cost-score"), plotted, { byInstance: true });

@@ -2,6 +2,13 @@ function numericValue(raw) {
   return raw === null || raw === "" || !Number.isFinite(Number(raw)) ? null : Number(raw);
 }
 
+function traceLink(run, instance) {
+  const link = document.createElement("a");
+  link.href = `trace.html?${new URLSearchParams({ run, id: instance })}`;
+  link.textContent = "View trace";
+  return link;
+}
+
 function renderResultTable(table, rows, { nameKey, rowElement }) {
   const body = table.tBodies[0];
   const scrollRegion = table.closest(".table-wrap");
