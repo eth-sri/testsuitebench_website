@@ -159,10 +159,11 @@ tbody td:nth-child(n+4) { color: var(--muted); }
 }
 .cost-score-point img { display: block; width: 14px; height: 14px; pointer-events: none; }
 .cost-score-scale { text-align: center; }
-.cost-score-point.is-inspected, .cost-score-point:focus-visible { z-index: 1; outline: 2px solid var(--fg); outline-offset: 1px; }
+.cost-score-point.is-connected { z-index: 1; box-shadow: 0 0 0 2px var(--reasoning-border, var(--fg)); }
+.cost-score-point.is-inspected, .cost-score-point:focus-visible { z-index: 2; outline: 2px solid var(--fg); outline-offset: 1px; }
 .cost-score-tooltip {
   position: absolute;
-  z-index: 2;
+  z-index: 3;
   width: max-content;
   max-width: min(15rem, calc(100vw - 32px));
   padding: 6px 9px;

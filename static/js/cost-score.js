@@ -9,14 +9,14 @@ function renderCostScoreChart(chart, runs, { byInstance = false } = {}) {
   const reasoningLevels = ["none", "minimal", "low", "medium", "high", "xhigh", "max"];
   const modelRuns = new Map();
   for (const run of runs) {
-    const effort = reasoningLevels.indexOf(run.reasoning);
-    if (effort === -1) continue;
+    if (!reasoningLevels.includes(run.reasoning)) continue;
     if (!modelRuns.has(run.modelName)) modelRuns.set(run.modelName, []);
-    modelRuns.get(run.modelName).push({ ...run, effort });
+    modelRuns.get(run.modelName).push(run);
   }
   const series = [...modelRuns.values()]
-    .filter((group) => new Set(group.map((run) => run.effort)).size > 1)
-    .map((group) => group.sort((a, b) => a.effort - b.effort));
+    .filter((group) => new Set(group.map((run) => run.reasoning)).size > 1)
+    .map((group) => group.sort((a, b) => reasoningLevels.indexOf(a.reasoning) - reasoningLevels.indexOf(b.reasoning)));
+  const seriesByRun = new Map(series.flatMap((group) => group.map((run) => [run, group])));
 
   const minCost = Math.min(...runs.map((run) => run.cost));
   const maxCost = Math.max(...runs.map((run) => run.cost));
@@ -86,6 +86,7 @@ function renderCostScoreChart(chart, runs, { byInstance = false } = {}) {
     addTick("y", y(score), score);
   }
   let inspectedPoint;
+  let inspectedSeries;
   let inspectionMode;
 
   function positionTooltip() {
@@ -119,8 +120,16 @@ function renderCostScoreChart(chart, runs, { byInstance = false } = {}) {
     inspectedPoint?.classList.remove("is-inspected");
     inspectedPoint = point;
     tooltip.hidden = !point;
+    const run = point && runs[points.indexOf(point)];
+    const nextSeries = seriesByRun.get(run);
+    if (nextSeries !== inspectedSeries) {
+      inspectedSeries = nextSeries;
+      points.forEach((marker, index) => {
+        marker.classList.toggle("is-connected", nextSeries?.includes(runs[index]) ?? false);
+      });
+      drawSeries();
+    }
     if (point) {
-      const run = runs[points.indexOf(point)];
       point.classList.add("is-inspected");
       tooltipName.textContent = run.name;
       tooltipMetrics.textContent = `${axes[metric].format(run[metric])} · ${run.score.toFixed(1)}%`;
@@ -206,9 +215,10 @@ function renderCostScoreChart(chart, runs, { byInstance = false } = {}) {
     canvas.width = Math.round(width * ratio);
     canvas.height = Math.round(height * ratio);
     context.setTransform(ratio, 0, 0, ratio, 0, 0);
-    context.lineWidth = 2;
-    for (const group of series) {
+    const groups = inspectedSeries ? [...series.filter((group) => group !== inspectedSeries), inspectedSeries] : series;
+    for (const group of groups) {
       const [first, ...rest] = group;
+      context.lineWidth = group === inspectedSeries ? 4 : 2;
       context.strokeStyle = seriesColors[first.icon?.split("/").pop()] ?? "#59636e";
       context.beginPath();
       context.moveTo(x(first) * width, y(first.score) * height);

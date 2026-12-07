@@ -229,6 +229,7 @@ const trajectoryIndex = {
       "dataset_url": "https://huggingface.co/datasets/Kazuki1450/pb-traj-opus_5_5_low",
       "codegen_trajectory_url": "https://huggingface.co/datasets/Kazuki1450/pb-traj-opus_5_5_low/resolve/3a997f61fdf61c801a3a9287772cb60ef1e5c8f9/codegen/{instance_id}/traj.json",
       "testgen_trajectory_url": "https://huggingface.co/datasets/Kazuki1450/pb-traj-opus_5_5_low/resolve/3a997f61fdf61c801a3a9287772cb60ef1e5c8f9/testgen/{instance_id}/{instance_id}.traj.json",
+      "testgen_archive_url": "https://huggingface.co/datasets/Kazuki1450/pb-traj-opus_5_5_low/resolve/f7dd62aa5bff8ec00a091d2101e1448c7764eee0/testgen/{instance_id}/tests.tar.gz",
       "anonymous_verification": {
         "status": 200,
         "cors": "https://testsuitebench.com",
@@ -248,6 +249,7 @@ const trajectoryIndex = {
       "dataset_url": "https://huggingface.co/datasets/Kazuki1450/pb-traj-sol_6_2_low",
       "codegen_trajectory_url": "https://huggingface.co/datasets/Kazuki1450/pb-traj-sol_6_2_low/resolve/85111e8ddc6c343c04db1bf52ab46a585cbb8478/codegen/{instance_id}/traj.json",
       "testgen_trajectory_url": "https://huggingface.co/datasets/Kazuki1450/pb-traj-sol_6_2_low/resolve/85111e8ddc6c343c04db1bf52ab46a585cbb8478/testgen/{instance_id}/{instance_id}.traj.json",
+      "testgen_archive_url": "https://huggingface.co/datasets/Kazuki1450/pb-traj-sol_6_2_low/resolve/249921fc045d54b646fdf08c239bd300fdbf9bfe/testgen/{instance_id}/tests.tar.gz",
       "anonymous_verification": {
         "status": 200,
         "cors": "https://testsuitebench.com",
@@ -267,6 +269,7 @@ const trajectoryIndex = {
       "dataset_url": "https://huggingface.co/datasets/Kazuki1450/pb-traj-sol_6_2_medium",
       "codegen_trajectory_url": "https://huggingface.co/datasets/Kazuki1450/pb-traj-sol_6_2_medium/resolve/7ba1c9cbfd7f263bf98edd2a12a3fb662013430c/codegen/{instance_id}/traj.json",
       "testgen_trajectory_url": "https://huggingface.co/datasets/Kazuki1450/pb-traj-sol_6_2_medium/resolve/7ba1c9cbfd7f263bf98edd2a12a3fb662013430c/testgen/{instance_id}/{instance_id}.traj.json",
+      "testgen_archive_url": "https://huggingface.co/datasets/Kazuki1450/pb-traj-sol_6_2_medium/resolve/c1dce1d9cf426266f065ebf54098951ba665a5c4/testgen/{instance_id}/tests.tar.gz",
       "anonymous_verification": {
         "status": 200,
         "cors": "https://testsuitebench.com",
@@ -286,6 +289,7 @@ const trajectoryIndex = {
       "dataset_url": "https://huggingface.co/datasets/Kazuki1450/pb-traj-astra_6_2_low",
       "codegen_trajectory_url": "https://huggingface.co/datasets/Kazuki1450/pb-traj-astra_6_2_low/resolve/da9ffaba5f01a6ed9e7db2a8d578dbd518c9252e/codegen/{instance_id}/traj.json",
       "testgen_trajectory_url": "https://huggingface.co/datasets/Kazuki1450/pb-traj-astra_6_2_low/resolve/da9ffaba5f01a6ed9e7db2a8d578dbd518c9252e/testgen/{instance_id}/{instance_id}.traj.json",
+      "testgen_archive_url": "https://huggingface.co/datasets/Kazuki1450/pb-traj-astra_6_2_low/resolve/03b9e99d948558cd9edec2155e218d792324ea6a/testgen/{instance_id}/tests.tar.gz",
       "anonymous_verification": {
         "status": 200,
         "cors": "https://testsuitebench.com",
@@ -305,6 +309,7 @@ const trajectoryIndex = {
       "dataset_url": "https://huggingface.co/datasets/Kazuki1450/pb-traj-gemini_4_neon_medium",
       "codegen_trajectory_url": "https://huggingface.co/datasets/Kazuki1450/pb-traj-gemini_4_neon_medium/resolve/1a193f6400b5aa674529ba881051d99bf5a97e03/codegen/{instance_id}/traj.json",
       "testgen_trajectory_url": "https://huggingface.co/datasets/Kazuki1450/pb-traj-gemini_4_neon_medium/resolve/1a193f6400b5aa674529ba881051d99bf5a97e03/testgen/{instance_id}/{instance_id}.traj.json",
+      "testgen_archive_url": "https://huggingface.co/datasets/Kazuki1450/pb-traj-gemini_4_neon_medium/resolve/075bd3c532e28a03e3273d13b909c1a4c3285f41/testgen/{instance_id}/tests.tar.gz",
       "anonymous_verification": {
         "status": 200,
         "cors": "https://testsuitebench.com",
