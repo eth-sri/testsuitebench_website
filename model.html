@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Model analysis · TestSuiteBench</title>
+  <link rel="stylesheet" href="static/css/style.css?v=16">
+  <script defer src="static/data/model-data.js?v=1"></script>
+  <script defer src="static/js/result-table.js?v=1"></script>
+  <script defer src="static/js/model.js?v=5"></script>
+</head>
+<body class="analysis-page">
+  <header>
+    <a href="index.html">TestSuiteBench</a>
+  </header>
+  <main>
+    <p class="back-link"><a href="index.html#leaderboard">← Back to leaderboard</a></p>
+    <h1 id="model-name">Model analysis</h1>
+    <p id="model-status" class="note" role="status"></p>
+    <noscript><p>Enable JavaScript to view the model analysis.</p></noscript>
+
+    <div id="model-results" hidden>
+      <section aria-labelledby="distribution-title">
+        <h2 id="distribution-title">Test generation distributions</h2>
+        <div id="histograms"></div>
+      </section>
+
+      <section aria-labelledby="instance-title">
+        <h2 id="instance-title">Instance results</h2>
+        <div class="instance-summary">
+          <span id="instance-count"></span>
+          <a id="instance-csv" download>Download CSV</a>
+        </div>
+        <div class="table-wrap" role="region" aria-labelledby="instance-title" tabindex="0">
+          <table>
+            <colgroup span="1"></colgroup>
+            <colgroup span="4"></colgroup>
+            <colgroup span="1"></colgroup>
+            <thead>
+              <tr>
+                <th rowspan="2" scope="col" aria-sort="ascending"><button type="button" data-sort="instance_id">Instance<span aria-hidden="true"></span></button></th>
+                <th colspan="4" class="group" scope="colgroup">Test generation</th>
+                <th class="group" scope="colgroup">Code generation</th>
+              </tr>
+              <tr>
+                <th scope="col"><button type="button" data-sort="testgen_mutation_score_pct">Mutation score (%)<span aria-hidden="true"></span></button></th>
+                <th scope="col"><button type="button" data-sort="testgen_validity_pct">Validity (%)<span aria-hidden="true"></span></button></th>
+                <th scope="col"><button type="button" data-sort="testgen_cost_usd">Cost ($)<span aria-hidden="true"></span></button></th>
+                <th scope="col"><button type="button" data-sort="testgen_generation_minutes">Time (min)<span aria-hidden="true"></span></button></th>
+                <th scope="col"><button type="button" data-sort="codegen_score_pct">Reference pass rate (%)<span aria-hidden="true"></span></button></th>
+              </tr>
+            </thead>
+            <tbody id="instance-rows"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

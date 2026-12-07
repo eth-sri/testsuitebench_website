@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Instance analysis · TestSuiteBench</title>
+  <link rel="stylesheet" href="static/css/style.css?v=16">
+  <script defer src="static/data/model-data.js?v=1"></script>
+  <script defer src="static/js/result-table.js?v=1"></script>
+  <script defer src="static/js/cost-score.js?v=7"></script>
+  <script defer src="static/js/instance.js?v=2"></script>
+</head>
+<body class="analysis-page instance-page">
+  <header>
+    <a href="index.html">TestSuiteBench</a>
+  </header>
+  <main>
+    <p class="back-link"><a href="index.html#leaderboard">← Back to leaderboard</a></p>
+    <h1 id="instance-name">Instance analysis</h1>
+    <p id="instance-status" class="note" role="status"></p>
+    <noscript><p>Enable JavaScript to view the instance analysis.</p></noscript>
+
+    <div id="instance-results" hidden>
+      <section id="cost-score" hidden>
+        <div class="cost-score-title-row">
+          <h2 id="cost-score-title">Score trade-offs</h2>
+          <div class="cost-score-switch" role="radiogroup" aria-label="Horizontal axis">
+            <label><input type="radio" name="pareto-metric" value="cost" checked><span>Cost</span></label>
+            <label><input type="radio" name="pareto-metric" value="time"><span>Time</span></label>
+          </div>
+        </div>
+        <figure class="cost-score-chart" aria-labelledby="cost-score-title">
+          <div class="cost-score-heading">
+            <div class="cost-score-y-label">Mutation score (ℳ %)</div>
+            <ul class="cost-score-legend" aria-label="Reasoning levels">
+              <li data-reasoning="low">Low</li>
+              <li data-reasoning="medium">Medium</li>
+              <li data-reasoning="high">High</li>
+              <li data-reasoning="xhigh">Xhigh</li>
+            </ul>
+          </div>
+          <div class="cost-score-plot" role="group">
+            <canvas aria-hidden="true"></canvas>
+            <div class="cost-score-tooltip" aria-hidden="true" hidden>
+              <strong></strong>
+              <span></span>
+            </div>
+          </div>
+          <figcaption class="cost-score-scale"></figcaption>
+        </figure>
+      </section>
+
+      <section aria-labelledby="run-title">
+        <h2 id="run-title">Model results</h2>
+        <div class="table-wrap" role="region" aria-labelledby="run-title" tabindex="0">
+          <table id="instance-models">
+            <thead>
+              <tr>
+                <th scope="col"><button type="button" data-sort="name">Model<span aria-hidden="true"></span></button></th>
+                <th scope="col" aria-sort="descending"><button type="button" data-sort="score">Mutation score (%)<span aria-hidden="true"></span></button></th>
+                <th scope="col"><button type="button" data-sort="cost">Cost ($)<span aria-hidden="true"></span></button></th>
+                <th scope="col"><button type="button" data-sort="time">Time (min)<span aria-hidden="true"></span></button></th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
