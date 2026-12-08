@@ -65,6 +65,24 @@ function renderCostScoreChart(chart, runs, { byInstance = false } = {}) {
       return [value, axis.format(value)];
     });
   }
+  const testOption = metricSwitch.querySelector('input[value="tests"]');
+  if (testOption && runs.every((run) => Number.isFinite(run.tests))) {
+    const max = Math.max(1, ...runs.map((run) => run.tests)) * 1.04;
+    const target = max / 5;
+    const magnitude = 10 ** Math.floor(Math.log10(target));
+    const step = Math.max(1, magnitude * [1, 2, 2.5, 5, 10].find((value) => value * magnitude >= target));
+    const tickCount = Math.ceil(max / step);
+    axes.tests = {
+      name: "Average generated tests per instance",
+      scale: (tests) => tests / (tickCount * step),
+      format: (tests) => `${tests.toFixed(1)} tests per instance`,
+      ticks: Array.from({ length: tickCount + 1 }, (_, index) => [index * step, String(index * step)]),
+    };
+  } else if (testOption) {
+    if (testOption.checked) metricSwitch.querySelector('input[value="cost"]').checked = true;
+    testOption.disabled = true;
+    testOption.closest("label").hidden = true;
+  }
   let metric = metricSwitch.querySelector("input:checked").value;
   const x = (run) => axes[metric].scale(run[metric]);
   const labelHeadroom = byInstance ? 0 : 0.16;
@@ -343,19 +361,27 @@ function renderCostScoreChart(chart, runs, { byInstance = false } = {}) {
 
 const leaderboardChart = document.querySelector("#leaderboard #cost-score");
 if (leaderboardChart) {
+  const instanceData = typeof modelInstanceData === "undefined" ? null : modelInstanceData;
+  const testColumn = instanceData?.fields.indexOf("testgen_tests") ?? -1;
   const runs = [...document.querySelectorAll("#leaderboard tbody tr")].map((row) => {
     const model = row.querySelector(".model");
     const name = model.textContent.trim();
     const match = name.match(/^(.*) \(([^()]+)\)$/);
+    const href = model.getAttribute("href");
+    const slug = new URL(href, document.baseURI).searchParams.get("run");
+    const counts = testColumn >= 0
+      ? instanceData.runs[slug]?.rows.map((values) => numericValue(values[testColumn])).filter((value) => value !== null)
+      : null;
     return {
       name,
       modelName: match?.[1] ?? name,
       reasoning: match?.[2],
       icon: model.querySelector("img").getAttribute("src"),
-      href: model.getAttribute("href"),
+      href,
       score: Number(row.cells[2].textContent),
       cost: Number(row.cells[4].textContent),
       time: Number(row.cells[5].textContent),
+      tests: counts?.length ? counts.reduce((sum, value) => sum + value, 0) / counts.length : null,
     };
   });
 
