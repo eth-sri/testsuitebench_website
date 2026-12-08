@@ -203,10 +203,6 @@ function renderCostScoreChart(chart, runs, { byInstance = false } = {}) {
   }, { passive: true });
 
   const context = canvas.getContext("2d");
-  const seriesColors = {
-    "claude.svg": "#c56648",
-    "codex.svg": "#237c73",
-  };
 
   function drawSeries() {
     if (!context) return;
@@ -219,7 +215,7 @@ function renderCostScoreChart(chart, runs, { byInstance = false } = {}) {
     for (const group of groups) {
       const [first, ...rest] = group;
       context.lineWidth = group === inspectedSeries ? 4 : 2;
-      context.strokeStyle = seriesColors[first.icon?.split("/").pop()] ?? "#59636e";
+      context.strokeStyle = "#000";
       context.beginPath();
       context.moveTo(x(first) * width, y(first.score) * height);
       for (const run of rest) context.lineTo(x(run) * width, y(run.score) * height);

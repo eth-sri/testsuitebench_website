@@ -190,22 +190,6 @@ tbody td:nth-child(n+4) { color: var(--muted); }
 .stats li { background: var(--accent-soft); border-radius: 8px; padding: 12px; margin: 0; }
 .stats b { display: block; font-size: 1.6rem; color: var(--fg); }
 
-.explore-legend {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 8px;
-  margin-bottom: 12px;
-  color: var(--muted);
-  font-size: 0.8rem;
-}
-.explore-scale {
-  width: 3.5rem;
-  height: 0.75rem;
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  background: linear-gradient(to right, hsl(8 65% 88%), hsl(74 65% 88%), hsl(140 65% 88%));
-}
 .explore-scroll { overflow-x: auto; }
 #explore-grid {
   display: grid;
