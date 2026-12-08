@@ -12,6 +12,7 @@ FIELDS = (
     "testgen_cost_usd",
     "testgen_generation_minutes",
     "codegen_score_pct",
+    "testgen_tests",
 )
 
 

@@ -2,6 +2,7 @@ const metrics = [
   { key: "testgen_mutation_score_pct", label: "Mutation score (%)", binWidth: 10, mean: (value) => `${value.toFixed(1)}%` },
   { key: "testgen_cost_usd", label: "Cost ($)", mean: (value) => `$${value.toFixed(2)}` },
   { key: "testgen_generation_minutes", label: "Time (min)", mean: (value) => `${value.toFixed(1)} min` },
+  { key: "testgen_tests", label: "Generated tests", integer: true, mean: (value) => value.toFixed(1) },
 ];
 const columns = [
   [metrics[0].key, 1],
@@ -47,12 +48,17 @@ function histogram(rows, metric) {
   const outliers = metric.binWidth ? [] : values.filter((value) => value > outlierThreshold).sort((a, b) => a - b);
   const regularValues = outliers.length ? values.filter((value) => value <= outlierThreshold) : values;
   const max = Math.max(...regularValues);
-  const width = metric.binWidth ?? binWidth(max, 16);
+  const autoWidth = binWidth(max, 16);
+  const width = metric.binWidth ?? (metric.integer ? Math.ceil(autoWidth) : autoWidth);
   const count = metric.binWidth ? 10 : Math.max(1, Math.ceil(Number((max / width).toPrecision(10))));
   const roundedCutoff = Number((count * width).toPrecision(10));
   // Keep the displayed cutoff between the inliers and outliers if rounding would cross the gap.
-  const cutoff = outliers.length && roundedCutoff >= outliers[0] ? outlierThreshold : roundedCutoff;
-  const edges = Array.from({ length: count + 1 }, (_, index) => Number((index * cutoff / count).toPrecision(10)));
+  const cutoff = outliers.length && roundedCutoff >= outliers[0]
+    ? (metric.integer ? outliers[0] - 1 : outlierThreshold)
+    : roundedCutoff;
+  const edges = Array.from({ length: count + 1 }, (_, index) => metric.integer
+    ? Math.min(index * width, cutoff)
+    : Number((index * cutoff / count).toPrecision(10)));
   const formatValue = (value) => Number(value.toPrecision(6));
   const bins = Array(count).fill(0);
   for (const value of regularValues) {
@@ -66,11 +72,12 @@ function histogram(rows, metric) {
   for (const tick of [peak, peak / 2, 0]) yTicks.append(element("span", "", tick));
   const bars = element("div", "histogram-bars");
   bars.style.gridTemplateColumns = `repeat(${count}, minmax(0, 1fr))`;
-  function addBar(container, frequency, range, detail = "") {
+  function addBar(container, frequency, range, annotation = "", detail = "") {
     const description = `${range}\u2009·\u2009${frequency} ${frequency === 1 ? "instance" : "instances"}${detail}`;
     const bar = element("div", "histogram-bar");
     bar.style.setProperty("--bar-height", `${100 * frequency / peak}%`);
     bar.title = description;
+    if (annotation) bar.append(element("span", "histogram-overflow-max", annotation));
     container.append(bar);
     return description;
   }
@@ -93,8 +100,9 @@ function histogram(rows, metric) {
   if (outliers.length) {
     const tail = element("div", "histogram-bars histogram-overflow");
     const label = element("span", "histogram-overflow-label", `>${formatValue(cutoff)}`);
-    const detail = `\nValues:\n${outliers.join("\n")}`;
-    const description = addBar(tail, outliers.length, `Over ${formatValue(cutoff)}`, detail);
+    const maximum = `Max ${Number(outliers.at(-1).toFixed(2))}`;
+    const detail = `\n${maximum}\nValues:\n${outliers.join("\n")}`;
+    const description = addBar(tail, outliers.length, `Over ${formatValue(cutoff)}`, maximum, detail);
     label.title = description;
     descriptions.push(description);
     chart.append(tail, label);

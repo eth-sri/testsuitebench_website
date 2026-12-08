@@ -190,6 +190,57 @@ tbody td:nth-child(n+4) { color: var(--muted); }
 .stats li { background: var(--accent-soft); border-radius: 8px; padding: 12px; margin: 0; }
 .stats b { display: block; font-size: 1.6rem; color: var(--fg); }
 
+.explore-legend {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-bottom: 12px;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+.explore-scale {
+  width: 3.5rem;
+  height: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: linear-gradient(to right, hsl(8 65% 88%), hsl(74 65% 88%), hsl(140 65% 88%));
+}
+.explore-scroll { overflow-x: auto; }
+#explore-grid {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(5, minmax(4.5rem, auto));
+  grid-auto-columns: 10.5rem;
+  gap: 8px;
+  margin: 0;
+  padding: 4px 4px 12px;
+  width: max-content;
+  list-style: none;
+}
+#explore-grid li { display: flex; margin: 0; }
+.explore-card {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--soft);
+  color: var(--fg);
+  text-decoration: none;
+  line-height: 1.25;
+}
+.explore-card[style] {
+  background: hsl(var(--explore-hue) 65% 88%);
+  border-color: hsl(var(--explore-hue) 36% 67%);
+}
+.explore-card:hover, .explore-card:focus-visible { text-decoration: underline; }
+.explore-card strong { font-size: 0.875rem; overflow-wrap: anywhere; }
+.explore-card span { font-size: 0.8rem; font-variant-numeric: tabular-nums; }
+
 /* Citation */
 pre {
   background: var(--soft);
@@ -232,7 +283,7 @@ h3 { font-size: 1.15rem; margin: 28px 0 8px; }
 .analysis-page main a { color: #944d0d; }
 #histograms {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
 }
 .histogram {
@@ -244,7 +295,7 @@ h3 { font-size: 1.15rem; margin: 28px 0 8px; }
 .histogram-caption { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 8px; }
 .histogram-caption strong { color: var(--fg); font-size: 0.95rem; }
 .histogram-caption span, .histogram-axis-label, .histogram-chart { color: var(--muted); font-size: 0.75rem; }
-.histogram-axis-label { margin: 12px 0 6px; }
+.histogram-axis-label { margin: 12px 0 18px; }
 .histogram-chart {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
@@ -285,7 +336,16 @@ h3 { font-size: 1.15rem; margin: 28px 0 8px; }
 .histogram-x-ticks span { position: absolute; transform: translateX(-50%); }
 .histogram-x-ticks span:last-child { transform: translateX(-100%); }
 .histogram-overflow { grid-area: 1 / 3; }
+.histogram-overflow .histogram-bar { display: grid; align-items: end; }
 .histogram-overflow .histogram-bar::before { background: #59636e; }
+.histogram-overflow-max {
+  position: relative;
+  bottom: var(--bar-height);
+  margin-bottom: 4px;
+  padding-inline: 4px;
+  text-align: center;
+  white-space: nowrap;
+}
 .histogram-overflow-label { grid-area: 2 / 3; margin-top: 6px; padding-inline: 4px; text-align: center; }
 .instance-summary {
   display: flex;
@@ -480,6 +540,7 @@ h3 { font-size: 1.15rem; margin: 28px 0 8px; }
 .footer-logos img { filter: none !important; opacity: .8 !important; }
 
 @media (max-width: 600px) {
+  #histograms { grid-template-columns: minmax(0, 1fr); }
   .affil-logos { column-gap: 16px; }
   .affil-logos img { height: 13px; }
   .affil-logos .logic { height: 15px; }

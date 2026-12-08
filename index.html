@@ -20,8 +20,11 @@
   <meta name="twitter:image" content="https://testsuitebench.com/static/images/preview.png">
   <script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧪</text></svg>">
-  <link rel="stylesheet" href="static/css/style.css?v=24">
+  <link rel="stylesheet" href="static/css/style.css?v=27">
   <script defer src="static/js/cost-score.js?v=8"></script>
+  <script defer src="static/data/model-data.js?v=2"></script>
+  <script defer src="static/js/result-table.js?v=2"></script>
+  <script defer src="static/js/explore.js?v=2"></script>
 </head>
 <body>
 
@@ -40,6 +43,7 @@
     <a href="https://arxiv.org/abs/2610.13065">📄 Paper</a>
     <a href="https://github.com/eth-sri/testsuitebench">💻 Code</a>
     <a href="https://huggingface.co/collections/eth-sri/testsuitebench">🤗 Dataset</a>
+    <a href="#explore">Explore</a>
   </nav>
 </header>
 
@@ -191,6 +195,20 @@
       We fix every failure caused by an ambiguous or contradictory specification and repeat until fewer than 5% spec-related errors are detected. A final manual check follows, giving \(S\).
     </li>
   </ol>
+</section>
+
+<section id="explore" aria-labelledby="explore-title">
+  <h2 id="explore-title">Explore</h2>
+  <div class="explore-legend">
+    <span>0% · Harder</span>
+    <span class="explore-scale" aria-hidden="true"></span>
+    <span>100% · Easier</span>
+  </div>
+  <p id="explore-status" class="note" role="status" hidden></p>
+  <noscript><p class="note">Enable JavaScript to browse benchmark tasks.</p></noscript>
+  <div class="explore-scroll" role="region" aria-labelledby="explore-title" tabindex="0" hidden>
+    <ul id="explore-grid" role="list"></ul>
+  </div>
 </section>
 
 <section id="citation">
