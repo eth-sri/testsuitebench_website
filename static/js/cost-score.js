@@ -9,11 +9,11 @@ function renderCostScoreChart(chart, runs, { byInstance = false } = {}) {
   const reasoningLevels = ["none", "minimal", "low", "medium", "high", "xhigh", "max"];
   const modelRuns = new Map();
   for (const run of runs) {
-    if (!reasoningLevels.includes(run.reasoning)) continue;
     if (!modelRuns.has(run.modelName)) modelRuns.set(run.modelName, []);
     modelRuns.get(run.modelName).push(run);
   }
   const series = [...modelRuns.values()]
+    .map((group) => group.filter((run) => reasoningLevels.includes(run.reasoning)))
     .filter((group) => new Set(group.map((run) => run.reasoning)).size > 1)
     .map((group) => group.sort((a, b) => reasoningLevels.indexOf(a.reasoning) - reasoningLevels.indexOf(b.reasoning)));
   const seriesByRun = new Map(series.flatMap((group) => group.map((run) => [run, group])));
@@ -67,7 +67,8 @@ function renderCostScoreChart(chart, runs, { byInstance = false } = {}) {
   }
   let metric = metricSwitch.querySelector("input:checked").value;
   const x = (run) => axes[metric].scale(run[metric]);
-  const y = (score) => (maxScore - score) / (maxScore - minScore);
+  const labelHeadroom = byInstance ? 0 : 0.16;
+  const y = (score) => labelHeadroom + (1 - labelHeadroom) * (maxScore - score) / (maxScore - minScore);
 
   function addTick(axis, position, label) {
     const tick = document.createElement("div");
@@ -204,6 +205,88 @@ function renderCostScoreChart(chart, runs, { byInstance = false } = {}) {
 
   const context = canvas.getContext("2d");
 
+  function crossesLabel([[startX, startY], [endX, endY]], [left, top, right, bottom]) {
+    let enter = 0;
+    let exit = 1;
+    for (const [start, end, min, max] of [[startX, endX, left, right], [startY, endY, top, bottom]]) {
+      const change = end - start;
+      if (!change) {
+        if (start < min || start > max) return false;
+        continue;
+      }
+      const first = (min - start) / change;
+      const last = (max - start) / change;
+      enter = Math.max(enter, Math.min(first, last));
+      exit = Math.min(exit, Math.max(first, last));
+    }
+    return enter <= exit;
+  }
+
+  function drawModelLabels(width, height) {
+    const coordinates = new Map(runs.map((run) => [run, [x(run) * width, y(run.score) * height]]));
+    const occupied = [...coordinates.values()].map(([left, top]) => [left - 12, top - 12, left + 12, top + 12]);
+    const callouts = [];
+    const labelHeight = 18;
+    context.font = "600 12px system-ui, sans-serif";
+    context.textBaseline = "middle";
+    const labels = [...modelRuns].map(([name, group]) => ({
+      name,
+      labelWidth: Math.ceil(context.measureText(name).width) + 6,
+      anchors: [...group].sort((a, b) => b.score - a.score).map((run) => coordinates.get(run)),
+    })).sort((a, b) => a.anchors[0][1] - b.anchors[0][1]);
+    for (const { name, labelWidth, anchors } of labels) {
+      const placements = [16, 24, 32, 44, 56, 72].flatMap((gap) => anchors.map(([left, top]) => [left, top, gap]));
+      const options = placements.flatMap(([left, top, gap]) => {
+        const candidates = [
+          [left - labelWidth / 2, top - gap - labelHeight],
+          [left + gap, top - labelHeight / 2],
+          [left - gap - labelWidth, top - labelHeight / 2],
+          [left - labelWidth / 2, top + gap],
+          [left - labelWidth * 0.8, top - gap - labelHeight],
+          [left - labelWidth * 0.2, top - gap - labelHeight],
+          [left - labelWidth * 0.8, top + gap],
+          [left - labelWidth * 0.2, top + gap],
+          [left + gap, top - gap - labelHeight],
+          [left - gap - labelWidth, top - gap - labelHeight],
+          [left + gap, top + gap],
+          [left - gap - labelWidth, top + gap],
+        ].map(([labelLeft, labelTop]) => [
+          Math.max(2, Math.min(labelLeft, width - labelWidth - 2)),
+          Math.max(2, Math.min(labelTop, height - labelHeight - 2)),
+        ]);
+        return candidates.map(([labelLeft, labelTop]) => {
+          const right = labelLeft + labelWidth;
+          const bottom = labelTop + labelHeight;
+          const box = [labelLeft, labelTop, right, bottom];
+          const leader = [[left, top], [Math.max(labelLeft, Math.min(left, right)), Math.max(labelTop, Math.min(top, bottom))]];
+          return { box, leader };
+        });
+      }).filter(({ box: [left, top, right, bottom] }) =>
+        right <= width - 2 && bottom <= height - 2
+        && !occupied.some(([otherLeft, otherTop, otherRight, otherBottom]) =>
+          left < otherRight && right > otherLeft && top < otherBottom && bottom > otherTop));
+      const position = options.find(({ box, leader }) =>
+        !callouts.some((other) => crossesLabel(leader, other.box) || crossesLabel(other.leader, box))) ?? options[0];
+      if (!position) continue;
+      occupied.push(position.box);
+      callouts.push({ ...position, name });
+    }
+    context.strokeStyle = "#555";
+    context.lineWidth = 1;
+    for (const { leader: [start, end] } of callouts) {
+      context.beginPath();
+      context.moveTo(...start);
+      context.lineTo(...end);
+      context.stroke();
+    }
+    for (const { name, box: [left, top, right, bottom] } of callouts) {
+      context.fillStyle = "#fff";
+      context.fillRect(left, top, right - left, bottom - top);
+      context.fillStyle = "#222";
+      context.fillText(name, left + 3, top + labelHeight / 2);
+    }
+  }
+
   function drawSeries() {
     if (!context) return;
     const { clientWidth: width, clientHeight: height } = canvas;
@@ -221,6 +304,7 @@ function renderCostScoreChart(chart, runs, { byInstance = false } = {}) {
       for (const run of rest) context.lineTo(x(run) * width, y(run.score) * height);
       context.stroke();
     }
+    if (!byInstance) drawModelLabels(width, height);
   }
 
   function renderAxis() {
