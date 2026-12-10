@@ -44,12 +44,14 @@ function renderCostScoreChart(chart, runs, { byInstance = false } = {}) {
     cost: {
       name: byInstance ? "Cost in dollars (log scale)" : "Average cost per instance in dollars (log scale)",
       scale: (cost) => (Math.log10(cost) - logMin) / (logMax - logMin),
+      unscale: (fraction) => 10 ** (logMin + fraction * (logMax - logMin)),
       format: (cost) => `$${cost.toFixed(2)}`,
       ticks: costTicks,
     },
     time: {
       name: byInstance ? "Time in minutes (log scale)" : "Average time per instance in minutes (log scale)",
       scale: (time) => (Math.log2(time) - logMinTime) / (logMaxTime - logMinTime),
+      unscale: (fraction) => 2 ** (logMinTime + fraction * (logMaxTime - logMinTime)),
       format: (time) => `${time.toFixed(1)} min`,
       ticks: timeTicks,
     },
@@ -60,6 +62,7 @@ function renderCostScoreChart(chart, runs, { byInstance = false } = {}) {
     const axis = axes[key];
     axis.name = axis.name.replace("log scale", "linear scale");
     axis.scale = (value) => value / limit;
+    axis.unscale = (fraction) => fraction * limit;
     axis.ticks = [0, 0.25, 0.5, 0.75, 1].map((fraction) => {
       const value = fraction * limit;
       return [value, axis.format(value)];
@@ -75,6 +78,7 @@ function renderCostScoreChart(chart, runs, { byInstance = false } = {}) {
     axes.tests = {
       name: "Average generated tests per instance",
       scale: (tests) => tests / (tickCount * step),
+      unscale: (fraction) => fraction * tickCount * step,
       format: (tests) => `${tests.toFixed(1)} tests per instance`,
       ticks: Array.from({ length: tickCount + 1 }, (_, index) => [index * step, String(index * step)]),
     };
@@ -84,9 +88,12 @@ function renderCostScoreChart(chart, runs, { byInstance = false } = {}) {
     testOption.closest("label").hidden = true;
   }
   let metric = metricSwitch.querySelector("input:checked").value;
-  const x = (run) => axes[metric].scale(run[metric]);
+  let view = { left: 0, top: 0, span: 1 };
+  const x = (run) => (axes[metric].scale(run[metric]) - view.left) / view.span;
   const labelHeadroom = byInstance ? 0 : 0.16;
-  const y = (score) => labelHeadroom + (1 - labelHeadroom) * (maxScore - score) / (maxScore - minScore);
+  const baseY = (score) => labelHeadroom + (1 - labelHeadroom) * (maxScore - score) / (maxScore - minScore);
+  const y = (score) => (baseY(score) - view.top) / view.span;
+  const visible = (run) => x(run) >= 0 && x(run) <= 1 && y(run.score) >= 0 && y(run.score) <= 1;
 
   function addTick(axis, position, label) {
     const tick = document.createElement("div");
@@ -100,10 +107,6 @@ function renderCostScoreChart(chart, runs, { byInstance = false } = {}) {
   }
 
   const scoreStep = byInstance && maxScore - minScore > 60 ? 20 : 10;
-  for (let score = Math.ceil(minScore / scoreStep) * scoreStep; score <= maxScore; score += scoreStep) {
-    if (byInstance && (score < 0 || score > 100)) continue;
-    addTick("y", y(score), score);
-  }
   let inspectedPoint;
   let inspectedSeries;
   let inspectionMode;
@@ -177,6 +180,7 @@ function renderCostScoreChart(chart, runs, { byInstance = false } = {}) {
     let nearest = marker;
     let shortestDistance = Infinity;
     for (const point of points) {
+      if (point.hidden) continue;
       const bounds = point.getBoundingClientRect();
       const dx = event.clientX - (bounds.left + bounds.width / 2);
       const dy = event.clientY - (bounds.top + bounds.height / 2);
@@ -206,7 +210,7 @@ function renderCostScoreChart(chart, runs, { byInstance = false } = {}) {
     if (inspectionMode === "hover") inspect();
   });
   plot.addEventListener("focusin", (event) => {
-    if (event.target.matches(":focus-visible")) inspect(event.target, "focus");
+    if (event.target.matches(".cost-score-point:focus-visible")) inspect(event.target, "focus");
   });
   plot.addEventListener("focusout", () => {
     if (inspectionMode === "focus") inspect();
@@ -241,7 +245,7 @@ function renderCostScoreChart(chart, runs, { byInstance = false } = {}) {
   }
 
   function drawModelLabels(width, height) {
-    const coordinates = new Map(runs.map((run) => [run, [x(run) * width, y(run.score) * height]]));
+    const coordinates = new Map(runs.filter(visible).map((run) => [run, [x(run) * width, y(run.score) * height]]));
     const occupied = [...coordinates.values()].map(([left, top]) => [left - 12, top - 12, left + 12, top + 12]);
     const callouts = [];
     const labelHeight = 18;
@@ -250,8 +254,8 @@ function renderCostScoreChart(chart, runs, { byInstance = false } = {}) {
     const labels = [...modelRuns].map(([name, group]) => ({
       name,
       labelWidth: Math.ceil(context.measureText(name).width) + 6,
-      anchors: [...group].sort((a, b) => b.score - a.score).map((run) => coordinates.get(run)),
-    })).sort((a, b) => a.anchors[0][1] - b.anchors[0][1]);
+      anchors: [...group].filter(visible).sort((a, b) => b.score - a.score).map((run) => coordinates.get(run)),
+    })).filter((label) => label.anchors.length).sort((a, b) => a.anchors[0][1] - b.anchors[0][1]);
     for (const { name, labelWidth, anchors } of labels) {
       const placements = [16, 24, 32, 44, 56, 72].flatMap((gap) => anchors.map(([left, top]) => [left, top, gap]));
       const options = placements.flatMap(([left, top, gap]) => {
@@ -330,14 +334,26 @@ function renderCostScoreChart(chart, runs, { byInstance = false } = {}) {
     plot.setAttribute("aria-label", `Mutation score by ${axis.name.toLowerCase()}`);
     const scale = chart.querySelector(".cost-score-scale");
     if (scale) scale.textContent = axis.name;
-    plot.querySelectorAll(".cost-score-tick.x").forEach((tick) => tick.remove());
-    for (const [value, label] of axis.ticks) {
-      const position = axis.scale(value);
+    plot.querySelectorAll(".cost-score-tick").forEach((tick) => tick.remove());
+    const ticks = view.span === 1 ? axis.ticks : Array.from({ length: 5 }, (_, index) => {
+      const value = axis.unscale(view.left + view.span * index / 4);
+      return [value, metric === "tests" ? value.toFixed(1) : axis.format(value)];
+    });
+    for (const [value, label] of ticks) {
+      const position = (axis.scale(value) - view.left) / view.span;
       if (position >= 0 && position <= 1) addTick("x", position, label);
+    }
+    const step = scoreStep * view.span;
+    for (let score = Math.ceil(minScore / step) * step; score <= maxScore; score += step) {
+      if (byInstance && (score < 0 || score > 100)) continue;
+      const position = y(score);
+      if (position >= 0 && position <= 1) addTick("y", position, Number(score.toFixed(1)));
     }
     points.forEach((point, index) => {
       const run = runs[index];
+      point.hidden = !visible(run);
       point.style.left = `${x(run) * 100}%`;
+      point.style.top = `${y(run.score) * 100}%`;
       point.setAttribute("aria-label", `View analysis for ${run.name}, ${axis.format(run[metric])}, mutation score ${run.score.toFixed(1)}%`);
     });
     drawSeries();
@@ -345,9 +361,77 @@ function renderCostScoreChart(chart, runs, { byInstance = false } = {}) {
 
   metricSwitch.addEventListener("change", (event) => {
     metric = event.target.value;
+    view = { left: 0, top: 0, span: 1 };
     inspect();
     renderAxis();
   });
+
+  const controls = document.createElement("div");
+  controls.className = "cost-score-zoom";
+  controls.setAttribute("role", "group");
+  controls.setAttribute("aria-label", "Chart zoom");
+  function setView(left, top, span) {
+    span = Math.max(0.05, Math.min(1, span));
+    view = {
+      left: Math.max(0, Math.min(1 - span, left)),
+      top: Math.max(0, Math.min(1 - span, top)),
+      span,
+    };
+    inspect();
+    renderAxis();
+  }
+  function zoom(factor, anchorX = 0.5, anchorY = 0.5) {
+    const span = Math.max(0.05, Math.min(1, view.span * factor));
+    setView(view.left + anchorX * (view.span - span), view.top + anchorY * (view.span - span), span);
+  }
+  for (const [label, action] of [
+    ["Zoom in", () => zoom(0.75)],
+    ["Zoom out", () => zoom(1 / 0.75)],
+    ["Reset zoom", () => setView(0, 0, 1)],
+  ]) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = label;
+    button.addEventListener("click", action);
+    controls.append(button);
+  }
+  const hint = document.createElement("span");
+  hint.textContent = "Pinch to zoom · drag to pan";
+  controls.append(hint);
+  figure.before(controls);
+  plot.style.touchAction = "none";
+  plot.addEventListener("wheel", (event) => {
+    if (!event.ctrlKey) return;
+    event.preventDefault();
+    const rect = plot.getBoundingClientRect();
+    const clamp = (value) => Math.max(0, Math.min(1, value));
+    // Browsers report trackpad pinch gestures as Ctrl+wheel with small deltas.
+    const sensitivity = 0.01;
+    const limit = 0.8;
+    zoom(Math.exp(Math.max(-limit, Math.min(limit, event.deltaY * sensitivity))),
+      clamp((event.clientX - rect.left) / rect.width), clamp((event.clientY - rect.top) / rect.height));
+  }, { passive: false });
+  let drag;
+  plot.addEventListener("pointerdown", (event) => {
+    if (event.button !== 0 || event.target.closest(".cost-score-point")) return;
+    drag = { id: event.pointerId, x: event.clientX, y: event.clientY, ...view };
+    plot.setPointerCapture(event.pointerId);
+    plot.classList.add("is-panning");
+  });
+  plot.addEventListener("pointermove", (event) => {
+    if (!drag || drag.id !== event.pointerId) return;
+    const rect = plot.getBoundingClientRect();
+    setView(drag.left - (event.clientX - drag.x) / rect.width * drag.span,
+      drag.top - (event.clientY - drag.y) / rect.height * drag.span, drag.span);
+  });
+  function stopDrag(event) {
+    if (drag?.id !== event.pointerId) return;
+    drag = null;
+    plot.classList.remove("is-panning");
+  }
+  plot.addEventListener("pointerup", stopDrag);
+  plot.addEventListener("pointercancel", stopDrag);
+  plot.addEventListener("lostpointercapture", stopDrag);
 
   chart.hidden = false;
   renderAxis();

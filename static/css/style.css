@@ -542,7 +542,7 @@ h3 { font-size: 1.15rem; margin: 28px 0 8px; }
 .mutant-result.killed { background: #d8f3df; color: #165b2b; }
 .mutant-result.survived { background: #fce0e0; color: #962828; }
 .mutant-result.unavailable { background: #eee; color: #555; }
-#instance-spec { max-height: min(65vh, 640px); overflow: auto; padding: 1.25rem; border: 1px solid var(--border); background: var(--soft); }
+.spec-panel { max-height: min(65vh, 640px); overflow: auto; padding: 1.25rem; border: 1px solid var(--border); background: var(--soft); }
 .spec-document { overflow-wrap: anywhere; line-height: 1.7; }
 .spec-document > :first-child { margin-top: 0; }
 .spec-document > :last-child { margin-bottom: 0; }
@@ -564,3 +564,10 @@ h3 { font-size: 1.15rem; margin: 28px 0 8px; }
 .diff-removed { color: #962828; background: #fce0e0; }
 .instance-page #instance-models tbody th { position: sticky; left: 0; z-index: 1; background: var(--bg, #fff); }
 .instance-page #instance-models thead th:first-child { position: sticky; left: 0; z-index: 3; }
+.cost-score-zoom { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: .75rem 0; }
+.cost-score-zoom button { padding: .3rem .65rem; border: 1px solid var(--border); border-radius: .3rem; background: #fff; color: var(--fg); cursor: pointer; font: inherit; font-size: .85rem; }
+.cost-score-zoom button:hover { background: var(--accent-soft); }
+.cost-score-zoom span { color: var(--muted); font-size: .8rem; }
+.cost-score-plot { cursor: grab; }
+.cost-score-plot.is-panning { cursor: grabbing; }
+.cost-score-point[hidden] { display: none; }

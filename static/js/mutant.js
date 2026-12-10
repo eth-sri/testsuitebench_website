@@ -36,15 +36,19 @@ async function renderMutant() {
     diff.setAttribute('role', 'region');
     diff.setAttribute('aria-label', 'Mutant diff');
     content.append(diff);
-    content.append(mutantElement('h2', 'Specification'));
+    content.append(mutantElement('h2', 'Relevant specification'));
     content.append(mutantElement('p', item.target_spec || 'No spec reference recorded.'));
     const refs = [...(item.target_spec || '').matchAll(/Spec\s+(\d+)/g)].map(m => m[1]);
     const sections = data.spec.split(/(?=^## Spec \d+\s*$)/m);
     const selected = sections.filter(s => refs.some(n => s.startsWith(`## Spec ${n}\n`) || s.startsWith(`## Spec ${n}\r`)));
     const specification = document.createElement('div');
+    specification.className = 'spec-panel';
+    specification.tabIndex = 0;
+    specification.setAttribute('role', 'region');
+    specification.setAttribute('aria-label', 'Relevant specification');
     renderSpecification(specification, (selected.length ? selected : [data.spec]).join('\n'));
     content.append(specification);
-    content.append(mutantElement('h2', 'Killing test functions'));
+    content.append(mutantElement('h2', 'Killing test function examples'));
     for (const [slug, label] of detailRuns) {
       content.append(mutantElement('h3', label));
       const names = data.runs[slug]?.[mutant];
