@@ -537,3 +537,30 @@ h3 { font-size: 1.15rem; margin: 28px 0 8px; }
   .submission-source { max-height: min(19rem, 45svh); min-height: min(6rem, 45svh); }
   .submission-source pre, .submission-gutter { padding: 6px 8px; font-size: 0.75rem; }
 }
+
+.mutant-result { display: block; min-width: 2.2rem; padding: .3rem .5rem; border-radius: .3rem; text-align: center; font-weight: 700; text-decoration: none; }
+.mutant-result.killed { background: #d8f3df; color: #165b2b; }
+.mutant-result.survived { background: #fce0e0; color: #962828; }
+.mutant-result.unavailable { background: #eee; color: #555; }
+#instance-spec { max-height: min(65vh, 640px); overflow: auto; padding: 1.25rem; border: 1px solid var(--border); background: var(--soft); }
+.spec-document { overflow-wrap: anywhere; line-height: 1.7; }
+.spec-document > :first-child { margin-top: 0; }
+.spec-document > :last-child { margin-bottom: 0; }
+.spec-document h1 { font-size: 1.5rem; }
+.spec-document h2 { margin-top: 1.8rem; font-size: 1.2rem; }
+.spec-document h3 { font-size: 1.05rem; }
+.spec-document li { margin: .3rem 0; }
+.spec-document code { padding: .1em .3em; border-radius: .2rem; background: #e9ecef; font-size: .9em; }
+.spec-document pre { overflow: auto; white-space: pre; padding: 1rem; background: #fff; border: 1px solid var(--border); border-radius: .3rem; }
+.spec-document pre code { padding: 0; background: transparent; }
+.spec-document table { display: block; overflow: auto; margin: 1rem 0; font-size: .9rem; }
+.spec-document th, .spec-document td { white-space: normal; min-width: 6rem; text-align: left; }
+.spec-document blockquote { margin-left: 0; padding-left: 1rem; border-left: 3px solid var(--border); color: var(--muted); }
+.mutant-page pre { white-space: pre-wrap; overflow-wrap: anywhere; padding: 1rem; background: #f6f6f6; text-align: left; }
+.mutant-diff { max-height: min(60vh, 600px); overflow: auto; border: 1px solid var(--border); border-radius: .3rem; }
+.mutant-diff pre { margin: 0; white-space: pre; overflow-wrap: normal; }
+.mutant-page summary { cursor: pointer; overflow-wrap: anywhere; }
+.diff-added { color: #165b2b; background: #d8f3df; }
+.diff-removed { color: #962828; background: #fce0e0; }
+.instance-page #instance-models tbody th { position: sticky; left: 0; z-index: 1; background: var(--bg, #fff); }
+.instance-page #instance-models thead th:first-child { position: sticky; left: 0; z-index: 3; }

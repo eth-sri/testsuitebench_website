@@ -1,3 +1,4 @@
+let instanceMutants = null;
 const instanceMetrics = [
   ["score", "testgen_mutation_score_pct", 1],
   ["cost", "testgen_cost_usd", 2],
@@ -31,10 +32,21 @@ function instanceModelRow(run, instance) {
     cell.textContent = run[key] === null ? "—" : run[key].toFixed(digits);
   }
   row.insertCell().append(traceLink(run.slug, instance));
+  for (const mutant of instanceMutants?.mutants ?? []) {
+    const cell = row.insertCell();
+    const names = instanceMutants.runs[run.slug]?.[mutant.id];
+    const state = names == null ? 'unavailable' : (names === true || names.length) ? 'killed' : 'survived';
+    const result = document.createElement('span');
+    result.className = `mutant-result ${state}`;
+    result.textContent = state === 'killed' ? '✓' : state === 'survived' ? '×' : '—';
+    result.setAttribute('aria-label', `${mutant.id}: ${state}`);
+    result.title = `${mutant.id}: ${state}`;
+    cell.append(result);
+  }
   return row;
 }
 
-function renderInstance() {
+async function renderInstance() {
   const id = new URLSearchParams(window.location.search).get("id");
   const status = document.querySelector("#instance-status");
   if (!id) {
@@ -46,6 +58,21 @@ function renderInstance() {
     return;
   }
 
+  try {
+    instanceMutants = await mutantData(id, true);
+    const heading = document.querySelector('#instance-models thead tr');
+    for (const mutant of instanceMutants.mutants) {
+      const cell = document.createElement('th');
+      cell.scope = 'col';
+      const link = document.createElement('a');
+      link.textContent = mutant.id;
+      link.href = `mutant.html?${new URLSearchParams({id, mutant: mutant.id})}`;
+      cell.append(link);
+      heading.append(cell);
+    }
+  } catch (error) {
+    document.querySelector('#mutant-legend').textContent = error.message;
+  }
   const { fields, runs } = modelInstanceData;
   const idColumn = fields.indexOf("instance_id");
   const modelRuns = [];
@@ -74,6 +101,7 @@ function renderInstance() {
   document.querySelector("#instance-name").textContent = id;
   document.title = `${id} · TestSuiteBench`;
   document.querySelector("#instance-results").hidden = false;
+  renderSpecification(document.querySelector("#instance-spec"), instanceMutants?.spec || "Specification could not be loaded.");
   renderResultTable(document.querySelector("#instance-models"), modelRuns, {
     nameKey: "name",
     rowElement: (run) => instanceModelRow(run, id),
