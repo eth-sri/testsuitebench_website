@@ -53,6 +53,7 @@ async function renderMutant() {
       content.append(mutantElement('h3', label));
       const names = data.runs[slug]?.[mutant];
       if (names == null) { content.append(mutantElement('p', 'Results unavailable.')); continue; }
+      if (!names.length) { content.append(mutantElement('p', 'N/A')); continue; }
       const functions = new Map();
       for (const name of names) {
         const base = name.split(/\[| \(/, 1)[0].split('@', 1)[0];
