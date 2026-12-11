@@ -64,14 +64,19 @@ async function renderInstance() {
     for (const mutant of instanceMutants.mutants) {
       const cell = document.createElement('th');
       cell.scope = 'col';
+      const killRate = mutantKillRate(instanceMutants, mutant.id);
+      cell.className = `mutant-kill-rate kill-rate-${killRate.level}`;
+      cell.title = killRate.label;
       const link = document.createElement('a');
       link.textContent = mutant.id;
+      link.setAttribute('aria-label', `${mutant.id}: ${killRate.label}`);
       link.href = `mutant.html?${new URLSearchParams({id, mutant: mutant.id})}`;
       cell.append(link);
       heading.append(cell);
     }
   } catch (error) {
     document.querySelector('#mutant-legend').textContent = error.message;
+    document.querySelector('#mutant-legend').hidden = false;
   }
   const { fields, runs } = modelInstanceData;
   const idColumn = fields.indexOf("instance_id");

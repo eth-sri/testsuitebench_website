@@ -498,15 +498,15 @@ h3 { font-size: 1.15rem; margin: 28px 0 8px; }
 }
 .submission-source pre { overflow: visible; }
 .submission-source code { font: inherit; }
-.submission-source .hljs-comment, .submission-source .hljs-quote { color: #59636e; }
-.submission-source .hljs-keyword, .submission-source .hljs-selector-tag, .submission-source .hljs-doctag { color: #9b263b; }
-.submission-source .hljs-string, .submission-source .hljs-regexp, .submission-source .hljs-addition { color: #17654b; }
-.submission-source .hljs-number, .submission-source .hljs-literal, .submission-source .hljs-variable { color: #07568c; }
-.submission-source .hljs-title, .submission-source .hljs-type, .submission-source .hljs-built_in { color: #674096; }
-.submission-source .hljs-attr, .submission-source .hljs-attribute, .submission-source .hljs-name { color: #8a4b05; }
-.submission-source .hljs-meta, .submission-source .hljs-symbol { color: #735321; }
-.submission-source .hljs-emphasis { font-style: italic; }
-.submission-source .hljs-strong { font-weight: 700; }
+:is(.submission-source, .test-function-source) .hljs-comment, :is(.submission-source, .test-function-source) .hljs-quote { color: #59636e; }
+:is(.submission-source, .test-function-source) .hljs-keyword, :is(.submission-source, .test-function-source) .hljs-selector-tag, :is(.submission-source, .test-function-source) .hljs-doctag { color: #9b263b; }
+:is(.submission-source, .test-function-source) .hljs-string, :is(.submission-source, .test-function-source) .hljs-regexp, :is(.submission-source, .test-function-source) .hljs-addition { color: #17654b; }
+:is(.submission-source, .test-function-source) .hljs-number, :is(.submission-source, .test-function-source) .hljs-literal, :is(.submission-source, .test-function-source) .hljs-variable { color: #07568c; }
+:is(.submission-source, .test-function-source) .hljs-title, :is(.submission-source, .test-function-source) .hljs-type, :is(.submission-source, .test-function-source) .hljs-built_in { color: #674096; }
+:is(.submission-source, .test-function-source) .hljs-attr, :is(.submission-source, .test-function-source) .hljs-attribute, :is(.submission-source, .test-function-source) .hljs-name { color: #8a4b05; }
+:is(.submission-source, .test-function-source) .hljs-meta, :is(.submission-source, .test-function-source) .hljs-symbol { color: #735321; }
+:is(.submission-source, .test-function-source) .hljs-emphasis { font-style: italic; }
+:is(.submission-source, .test-function-source) .hljs-strong { font-weight: 700; }
 .submission-gutter {
   position: sticky;
   left: 0;
@@ -571,3 +571,13 @@ h3 { font-size: 1.15rem; margin: 28px 0 8px; }
 .cost-score-plot { cursor: grab; }
 .cost-score-plot.is-panning { cursor: grabbing; }
 .cost-score-point[hidden] { display: none; }
+.mutant-kill-rate { background: var(--kill-background, var(--soft)); color: var(--kill-color, var(--fg)); }
+.mutant-kill-rate a { color: inherit; }
+.kill-rate-high { --kill-background: #bce3c7; --kill-color: #165b2b; }
+.kill-rate-medium { --kill-background: #d8f3df; --kill-color: #165b2b; }
+.kill-rate-low { --kill-background: #fff3c4; --kill-color: #594900; }
+.kill-rate-rare { --kill-background: #fce0e0; --kill-color: #962828; }
+.kill-rate-zero { --kill-background: #f2bebe; --kill-color: #962828; }
+.mutant-page h1.mutant-kill-rate { padding: .3rem .65rem; border-radius: .3rem; width: fit-content; }
+
+.mutant-page .test-function-source { max-height: min(50vh, 480px); overflow: auto; white-space: pre; overflow-wrap: normal; border: 1px solid var(--border); border-radius: .3rem; }

@@ -8,6 +8,13 @@ function mutantElement(tag, text) {
   element.textContent = text;
   return element;
 }
+function mutantKillRate(data, mutant) {
+  const outcomes = Object.values(data.runs).map(run => run[mutant]).filter(value => value != null);
+  const killed = outcomes.filter(value => value === true || value.length > 0).length;
+  const rate = outcomes.length ? killed / outcomes.length : null;
+  const level = rate == null ? 'unknown' : rate >= 0.8 ? 'high' : rate >= 0.5 ? 'medium' : rate >= 0.2 ? 'low' : rate > 0 ? 'rare' : 'zero';
+  return { level, label: rate == null ? 'Kill rate unavailable' : `${killed}/${outcomes.length} submissions killed this mutant (${(rate * 100).toFixed(1)}%)` };
+}
 async function mutantData(id, summary = false) {
   const response = await fetch(`static/data/mutants/${encodeURIComponent(id)}${summary ? ".results" : ""}.json`);
   if (!response.ok) throw new Error('Mutant details could not be loaded.');
@@ -25,7 +32,11 @@ async function renderMutant() {
     const back = document.querySelector('#mutant-back');
     back.href = `instance.html?${new URLSearchParams({id})}`;
     back.textContent = `← ${id}`;
-    document.querySelector('h1').textContent = mutant;
+    const title = document.querySelector('h1');
+    title.textContent = mutant;
+    const killRate = mutantKillRate(data, mutant);
+    title.className = `mutant-kill-rate kill-rate-${killRate.level}`;
+    title.title = killRate.label;
     document.title = `${mutant} · ${id} · TestSuiteBench`;
     const content = document.querySelector('#mutant-content');
     content.append(mutantElement('h2', 'Intention'), mutantElement('p', item.mutation));
@@ -38,16 +49,35 @@ async function renderMutant() {
     content.append(diff);
     content.append(mutantElement('h2', 'Relevant specification'));
     content.append(mutantElement('p', item.target_spec || 'No spec reference recorded.'));
-    const refs = [...(item.target_spec || '').matchAll(/Spec\s+(\d+)/g)].map(m => m[1]);
-    const sections = data.spec.split(/(?=^## Spec \d+\s*$)/m);
-    const selected = sections.filter(s => refs.some(n => s.startsWith(`## Spec ${n}\n`) || s.startsWith(`## Spec ${n}\r`)));
+    const relevantSpec = relevantSpecification(data.spec, item.target_spec);
     const specification = document.createElement('div');
     specification.className = 'spec-panel';
     specification.tabIndex = 0;
     specification.setAttribute('role', 'region');
     specification.setAttribute('aria-label', 'Relevant specification');
-    renderSpecification(specification, (selected.length ? selected : [data.spec]).join('\n'));
+    renderSpecification(specification, relevantSpec || 'Referenced specification section not found.');
     content.append(specification);
+    content.append(mutantElement('h2', 'Targeted test function'));
+    if (item.target_test) {
+      content.append(mutantElement('p', item.target_test));
+      if (item.target_test_description) content.append(mutantElement('p', item.target_test_description));
+      if (item.target_test_source) {
+        const source = document.createElement('pre');
+        source.className = 'test-function-source';
+        source.tabIndex = 0;
+        source.setAttribute('role', 'region');
+        source.setAttribute('aria-label', 'Targeted test function source');
+        const code = mutantElement('code', item.target_test_source);
+        code.className = 'language-python';
+        source.append(code);
+        content.append(source);
+        if (globalThis.hljs) hljs.highlightElement(code);
+      } else {
+        content.append(mutantElement('p', 'Function source unavailable.'));
+      }
+    } else {
+      content.append(mutantElement('p', 'N/A'));
+    }
     content.append(mutantElement('h2', 'Killing test function examples'));
     for (const [slug, label] of detailRuns) {
       content.append(mutantElement('h3', label));

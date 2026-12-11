@@ -3,6 +3,7 @@ import ast
 import csv
 import importlib.util
 import json
+from functools import lru_cache
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -13,6 +14,37 @@ spec = importlib.util.spec_from_file_location('stats', BENCH / 'scripts/eval/exp
 stats = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(stats)
 DETAIL_RUNS = {'claude-opus-5-5_high', 'gpt-6.2-sol_medium', 'gemini-4-neon_medium'}
+
+@lru_cache(maxsize=1024)
+def reference_functions(path):
+    source = path.read_text()
+    result = {}
+    def visit(nodes, prefix=''):
+        for node in nodes:
+            if isinstance(node, ast.ClassDef):
+                visit(node.body, prefix + node.name + '.')
+            elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                start = min([node.lineno] + [d.lineno for d in node.decorator_list])
+                result[prefix + node.name] = '\n'.join(source.splitlines()[start-1:node.end_lineno])
+    visit(ast.parse(source).body)
+    return result
+
+
+def targeted_test_source(instance, target):
+    branch, separator, name = (target or '').partition('/')
+    if not separator:
+        return ''
+    parts = stats.test_function_name(name).split('.')
+    root = BENCH / 'extracted-tests' / instance / branch
+    roots = [root, root / 'eval'] if parts[0] == 'eval' else [root / 'eval', root]
+    for base in roots:
+        for index in range(len(parts) - 1, 0, -1):
+            path = base.joinpath(*parts[:index]).with_suffix('.py')
+            if path.is_file():
+                code = reference_functions(path).get('.'.join(parts[index:]), '')
+                if code:
+                    return code
+    return ''
 
 
 def functions(folder):
@@ -83,6 +115,8 @@ def main():
         source = STORE / instance
         manifest = json.loads((source / 'mutants.json').read_text())
         item['mutants'] = manifest['mutants']
+        for mutant in item['mutants']:
+            mutant['target_test_source'] = targeted_test_source(instance, mutant.get('target_test'))
         item['revision'] = STORE.name
         item['spec'] = (BENCH / 'ground_truth/spec' / instance / 'spec.md').read_text()
         sources = json.loads((source / 'sources.json').read_text()) if (source / 'sources.json').exists() else {}
