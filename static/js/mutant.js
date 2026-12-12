@@ -110,11 +110,10 @@ async function renderMutant() {
         if (!response.ok) throw new Error(`Source download failed (HTTP ${response.status}).`);
         const changed = await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).text();
         if (!Object.hasOwn(data.originals, file)) throw new Error(`Original source unavailable for ${file}.`);
-        const before = data.originals[file].split('\n'), after = changed.split('\n');
-        let start = 0, end = 0;
-        while (start < before.length && start < after.length && before[start] === after[start]) start++;
-        while (end < before.length - start && end < after.length - start && before[before.length - 1 - end] === after[after.length - 1 - end]) end++;
-        const lines = [`--- a/${file}`, `+++ b/${file}`, `@@ -${start + 1},${before.length-start-end} +${start + 1},${after.length-start-end} @@`, ...before.slice(start, before.length-end).map(l => '-' + l), ...after.slice(start, after.length-end).map(l => '+' + l)];
+        const original = data.originals[file];
+        const lines = Diff.createTwoFilesPatch(
+          original === null ? '/dev/null' : `a/${file}`, `b/${file}`, original ?? '', changed, '', '', { context: 3 }
+        ).trimEnd().split('\n');
         const block = document.createElement('pre');
         for (const line of lines) {
           const span = mutantElement('span', line + '\n');

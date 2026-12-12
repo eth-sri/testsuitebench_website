@@ -122,11 +122,15 @@ def main():
         sources = json.loads((source / 'sources.json').read_text()) if (source / 'sources.json').exists() else {}
         item['overlays'] = sources.get('overlays', {})
         item['originals'] = {}
+        implementation = BENCH / 'ground_truth/implementation' / instance
+        if not implementation.is_dir():
+            raise FileNotFoundError(f'Reference implementation unavailable: {implementation}')
         for files in item['overlays'].values():
             for name in files:
-                p = BENCH / 'ground_truth/implementation' / instance / name
-                if p.is_file():
-                    item['originals'][name] = p.read_text(errors='replace')
+                p = implementation / name
+                # null explicitly marks a file added by the mutant; an absent
+                # key remains an error in the viewer.
+                item['originals'][name] = p.read_text(errors='replace') if p.is_file() else None
         (out / (instance + '.json')).write_text(json.dumps(item, separators=(',', ':')))
         summary = {'spec': item['spec'], 'mutants': [{'id': m['id']} for m in item['mutants']],
                    'runs': {slug: {mid: bool(names) for mid, names in outcomes.items()} for slug, outcomes in item['runs'].items()}}
