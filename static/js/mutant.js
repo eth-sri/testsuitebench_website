@@ -1,8 +1,3 @@
-const detailRuns = [
-  ['claude-opus-5-5_high', 'Opus 5.5 (high)'],
-  ['gpt-6.2-sol_medium', '6.2 Sol (medium)'],
-  ['gemini-4-neon_medium', 'Neon (medium)'],
-];
 function mutantElement(tag, text) {
   const element = document.createElement(tag);
   element.textContent = text;
@@ -16,7 +11,7 @@ function mutantKillRate(data, mutant) {
   return { level, label: rate == null ? 'Kill rate unavailable' : `${killed}/${outcomes.length} submissions killed this mutant (${(rate * 100).toFixed(1)}%)` };
 }
 async function mutantData(id, summary = false) {
-  const response = await fetch(`static/data/mutants/${encodeURIComponent(id)}${summary ? ".results" : ""}.json`);
+  const response = await fetch(`static/data/mutants/${encodeURIComponent(id)}${summary ? ".results" : ""}.json?v=3`);
   if (!response.ok) throw new Error('Mutant details could not be loaded.');
   return response.json();
 }
@@ -57,7 +52,7 @@ async function renderMutant() {
     specification.setAttribute('aria-label', 'Relevant specification');
     renderSpecification(specification, relevantSpec || 'Referenced specification section not found.');
     content.append(specification);
-    content.append(mutantElement('h2', 'Targeted test function'));
+    content.append(mutantElement('h2', 'The reference test that kills this mutant'));
     if (item.target_test) {
       content.append(mutantElement('p', item.target_test));
       if (item.target_test_description) content.append(mutantElement('p', item.target_test_description));
@@ -78,8 +73,8 @@ async function renderMutant() {
     } else {
       content.append(mutantElement('p', 'N/A'));
     }
-    content.append(mutantElement('h2', 'Killing test function examples'));
-    for (const [slug, label] of detailRuns) {
+    content.append(mutantElement('h2', 'Example submissions that killed this mutant'));
+    for (const [slug, label] of data.detail_runs ?? []) {
       content.append(mutantElement('h3', label));
       const names = data.runs[slug]?.[mutant];
       if (names == null) { content.append(mutantElement('p', 'Results unavailable.')); continue; }
@@ -94,8 +89,16 @@ async function renderMutant() {
       for (const [name, args] of functions) {
         const details = document.createElement('details');
         details.append(mutantElement('summary', name + (args.size ? `[${[...args].join(', ')}]` : '')));
-        details.append(mutantElement('pre', data.functions[slug]?.[name] || 'Function source unavailable.'));
+        const source = mutantElement('pre');
+        source.className = 'test-function-source';
+        source.tabIndex = 0;
+        const functionSource = data.functions[slug]?.[name];
+        const code = mutantElement('code', functionSource || 'Function source unavailable.');
+        code.className = 'language-python';
+        source.append(code);
+        details.append(source);
         content.append(details);
+        if (functionSource && globalThis.hljs) hljs.highlightElement(code);
       }
     }
     status.hidden = true;

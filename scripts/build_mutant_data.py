@@ -13,7 +13,17 @@ STORE = CACHE / '5224e73a86c0ab9b17a1190417149687526957dc'
 spec = importlib.util.spec_from_file_location('stats', BENCH / 'scripts/eval/export_website_stats.py')
 stats = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(stats)
-DETAIL_RUNS = {'claude-opus-5-5_high', 'gpt-6.2-sol_medium', 'gemini-4-neon_medium'}
+def top_instance_runs():
+    rankings = {}
+    for path in sorted((ROOT / 'data').glob('*.csv')):
+        for row in csv.DictReader(path.open()):
+            rankings.setdefault(row['instance_id'], []).append(
+                (float(row['testgen_mutation_score_pct']), path.stem, row['model_label']))
+    return {
+        instance: [(slug, label) for score, slug, label in
+                   sorted(rows, key=lambda row: (-row[0], row[1]))[:3]]
+        for instance, rows in rankings.items()
+    }
 
 @lru_cache(maxsize=1024)
 def reference_functions(path):
@@ -71,6 +81,7 @@ def functions(folder):
 
 
 def main():
+    top_runs = top_instance_runs()
     configurations = stats.configurations(ROOT.parents[1] / 'testbench/output_production/eval')
     instances = {}
     for index, config in enumerate(configurations):
@@ -106,12 +117,13 @@ def main():
                 raise ValueError(f'Score mismatch: {slug} {instance}: {score}')
             item = instances.setdefault(instance, {'runs': {}, 'functions': {}})
             item['runs'][slug] = outcomes
-            if slug in DETAIL_RUNS:
+            if slug in dict(top_runs[instance]):
                 funcs = functions(folder / 'tests_untar')
                 item['functions'][slug] = {stats.test_function_name(name): funcs.get(stats.test_function_name(name), '') for names in outcomes.values() for name in (names or [])}
     out = ROOT / 'static/data/mutants'
     out.mkdir(parents=True, exist_ok=True)
     for instance, item in instances.items():
+        item['detail_runs'] = top_runs[instance]
         source = STORE / instance
         manifest = json.loads((source / 'mutants.json').read_text())
         item['mutants'] = manifest['mutants']

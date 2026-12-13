@@ -317,11 +317,174 @@ const trajectoryIndex = {
       },
       "verified_files": 330,
       "website_run_id": "gemini-4-neon_medium"
+    },
+    {
+      "configuration_id": "astra63-low",
+      "model": "gpt-6.3-astra",
+      "model_label": "GPT 6.3 Astra (low)",
+      "website_run_id": "gpt-6.3-astra_low",
+      "reasoning": "low",
+      "repo_id": "Kazuki1450/pb-traj-astra_6_3_low",
+      "revision": "764837da7c3a1bfc2c71e443b2de371b83e87180",
+      "public": true,
+      "dataset_url": "https://huggingface.co/datasets/Kazuki1450/pb-traj-astra_6_3_low",
+      "codegen_trajectory_url": "https://huggingface.co/datasets/Kazuki1450/pb-traj-astra_6_3_low/resolve/764837da7c3a1bfc2c71e443b2de371b83e87180/codegen/{instance_id}/traj.json",
+      "testgen_trajectory_url": "https://huggingface.co/datasets/Kazuki1450/pb-traj-astra_6_3_low/resolve/764837da7c3a1bfc2c71e443b2de371b83e87180/testgen/{instance_id}/{instance_id}.traj.json",
+      "anonymous_verification": {
+        "status": 200,
+        "cors": "https://testsuitebench.com",
+        "url": "https://huggingface.co/datasets/Kazuki1450/pb-traj-astra_6_3_low/resolve/764837da7c3a1bfc2c71e443b2de371b83e87180/codegen/abishekvashok__cmatrix.5c082c6/traj.json"
+      },
+      "verified_files": 330,
+      "submission_revision": "764837da7c3a1bfc2c71e443b2de371b83e87180",
+      "codegen_submission_url": "https://huggingface.co/datasets/Kazuki1450/pb-traj-astra_6_3_low/resolve/764837da7c3a1bfc2c71e443b2de371b83e87180/codegen/{instance_id}/submission.tar.gz",
+      "testgen_submission_url": "https://huggingface.co/datasets/Kazuki1450/pb-traj-astra_6_3_low/resolve/764837da7c3a1bfc2c71e443b2de371b83e87180/testgen/{instance_id}/tests.tar.gz",
+      "verified_submission_archives": 330,
+      "scores_url": "https://huggingface.co/datasets/Kazuki1450/pb-traj-astra_6_3_low/resolve/764837da7c3a1bfc2c71e443b2de371b83e87180/scores.csv",
+      "summary_url": "https://huggingface.co/datasets/Kazuki1450/pb-traj-astra_6_3_low/resolve/764837da7c3a1bfc2c71e443b2de371b83e87180/summary.csv",
+      "grading_provenance_url": "https://huggingface.co/datasets/Kazuki1450/pb-traj-astra_6_3_low/resolve/764837da7c3a1bfc2c71e443b2de371b83e87180/grading-provenance.json",
+      "complete_evaluations": 330,
+      "publication_manifest_url": "https://huggingface.co/datasets/Kazuki1450/pb-traj-astra_6_3_low/resolve/764837da7c3a1bfc2c71e443b2de371b83e87180/publication-manifest.json",
+      "submission_anonymous_verification": {
+        "codegen/abishekvashok__cmatrix.5c082c6/submission.tar.gz": {
+          "status": 200,
+          "cors": "*",
+          "url": "https://huggingface.co/datasets/Kazuki1450/pb-traj-astra_6_3_low/resolve/764837da7c3a1bfc2c71e443b2de371b83e87180/codegen/abishekvashok__cmatrix.5c082c6/submission.tar.gz"
+        },
+        "testgen/abishekvashok__cmatrix.5c082c6/tests.tar.gz": {
+          "status": 200,
+          "cors": "*",
+          "url": "https://huggingface.co/datasets/Kazuki1450/pb-traj-astra_6_3_low/resolve/764837da7c3a1bfc2c71e443b2de371b83e87180/testgen/abishekvashok__cmatrix.5c082c6/tests.tar.gz"
+        }
+      },
+      "testgen_archive_url": "https://huggingface.co/datasets/Kazuki1450/pb-traj-astra_6_3_low/resolve/764837da7c3a1bfc2c71e443b2de371b83e87180/testgen/{instance_id}/tests.tar.gz"
+    },
+    {
+      "configuration_id": "astra63-medium",
+      "model": "gpt-6.3-astra",
+      "model_label": "GPT 6.3 Astra (medium)",
+      "website_run_id": "gpt-6.3-astra_medium",
+      "reasoning": "medium",
+      "repo_id": "Kazuki1450/pb-traj-astra_6_3_medium",
+      "revision": "3315eb0aa2ede8291bd44b85ba2b189f7a69fce2",
+      "public": true,
+      "dataset_url": "https://huggingface.co/datasets/Kazuki1450/pb-traj-astra_6_3_medium",
+      "codegen_trajectory_url": "https://huggingface.co/datasets/Kazuki1450/pb-traj-astra_6_3_medium/resolve/3315eb0aa2ede8291bd44b85ba2b189f7a69fce2/codegen/{instance_id}/traj.json",
+      "testgen_trajectory_url": "https://huggingface.co/datasets/Kazuki1450/pb-traj-astra_6_3_medium/resolve/3315eb0aa2ede8291bd44b85ba2b189f7a69fce2/testgen/{instance_id}/{instance_id}.traj.json",
+      "anonymous_verification": {
+        "status": 200,
+        "cors": "https://testsuitebench.com",
+        "url": "https://huggingface.co/datasets/Kazuki1450/pb-traj-astra_6_3_medium/resolve/3315eb0aa2ede8291bd44b85ba2b189f7a69fce2/codegen/abishekvashok__cmatrix.5c082c6/traj.json"
+      },
+      "verified_files": 330,
+      "submission_revision": "3315eb0aa2ede8291bd44b85ba2b189f7a69fce2",
+      "codegen_submission_url": "https://huggingface.co/datasets/Kazuki1450/pb-traj-astra_6_3_medium/resolve/3315eb0aa2ede8291bd44b85ba2b189f7a69fce2/codegen/{instance_id}/submission.tar.gz",
+      "testgen_submission_url": "https://huggingface.co/datasets/Kazuki1450/pb-traj-astra_6_3_medium/resolve/3315eb0aa2ede8291bd44b85ba2b189f7a69fce2/testgen/{instance_id}/tests.tar.gz",
+      "verified_submission_archives": 330,
+      "scores_url": "https://huggingface.co/datasets/Kazuki1450/pb-traj-astra_6_3_medium/resolve/3315eb0aa2ede8291bd44b85ba2b189f7a69fce2/scores.csv",
+      "summary_url": "https://huggingface.co/datasets/Kazuki1450/pb-traj-astra_6_3_medium/resolve/3315eb0aa2ede8291bd44b85ba2b189f7a69fce2/summary.csv",
+      "grading_provenance_url": "https://huggingface.co/datasets/Kazuki1450/pb-traj-astra_6_3_medium/resolve/3315eb0aa2ede8291bd44b85ba2b189f7a69fce2/grading-provenance.json",
+      "complete_evaluations": 330,
+      "publication_manifest_url": "https://huggingface.co/datasets/Kazuki1450/pb-traj-astra_6_3_medium/resolve/3315eb0aa2ede8291bd44b85ba2b189f7a69fce2/publication-manifest.json",
+      "submission_anonymous_verification": {
+        "codegen/abishekvashok__cmatrix.5c082c6/submission.tar.gz": {
+          "status": 200,
+          "cors": "*",
+          "url": "https://huggingface.co/datasets/Kazuki1450/pb-traj-astra_6_3_medium/resolve/3315eb0aa2ede8291bd44b85ba2b189f7a69fce2/codegen/abishekvashok__cmatrix.5c082c6/submission.tar.gz"
+        },
+        "testgen/abishekvashok__cmatrix.5c082c6/tests.tar.gz": {
+          "status": 200,
+          "cors": "*",
+          "url": "https://huggingface.co/datasets/Kazuki1450/pb-traj-astra_6_3_medium/resolve/3315eb0aa2ede8291bd44b85ba2b189f7a69fce2/testgen/abishekvashok__cmatrix.5c082c6/tests.tar.gz"
+        }
+      },
+      "testgen_archive_url": "https://huggingface.co/datasets/Kazuki1450/pb-traj-astra_6_3_medium/resolve/3315eb0aa2ede8291bd44b85ba2b189f7a69fce2/testgen/{instance_id}/tests.tar.gz"
+    },
+    {
+      "configuration_id": "astra63-high",
+      "model": "gpt-6.3-astra",
+      "model_label": "GPT 6.3 Astra (high)",
+      "website_run_id": "gpt-6.3-astra_high",
+      "reasoning": "high",
+      "repo_id": "Kazuki1450/pb-traj-astra_6_3_high",
+      "revision": "b3c4a246ff787975dbafefe4a853cefe7ed0744e",
+      "public": true,
+      "dataset_url": "https://huggingface.co/datasets/Kazuki1450/pb-traj-astra_6_3_high",
+      "codegen_trajectory_url": "https://huggingface.co/datasets/Kazuki1450/pb-traj-astra_6_3_high/resolve/b3c4a246ff787975dbafefe4a853cefe7ed0744e/codegen/{instance_id}/traj.json",
+      "testgen_trajectory_url": "https://huggingface.co/datasets/Kazuki1450/pb-traj-astra_6_3_high/resolve/b3c4a246ff787975dbafefe4a853cefe7ed0744e/testgen/{instance_id}/{instance_id}.traj.json",
+      "anonymous_verification": {
+        "status": 200,
+        "cors": "https://testsuitebench.com",
+        "url": "https://huggingface.co/datasets/Kazuki1450/pb-traj-astra_6_3_high/resolve/b3c4a246ff787975dbafefe4a853cefe7ed0744e/codegen/abishekvashok__cmatrix.5c082c6/traj.json"
+      },
+      "verified_files": 330,
+      "submission_revision": "b3c4a246ff787975dbafefe4a853cefe7ed0744e",
+      "codegen_submission_url": "https://huggingface.co/datasets/Kazuki1450/pb-traj-astra_6_3_high/resolve/b3c4a246ff787975dbafefe4a853cefe7ed0744e/codegen/{instance_id}/submission.tar.gz",
+      "testgen_submission_url": "https://huggingface.co/datasets/Kazuki1450/pb-traj-astra_6_3_high/resolve/b3c4a246ff787975dbafefe4a853cefe7ed0744e/testgen/{instance_id}/tests.tar.gz",
+      "verified_submission_archives": 330,
+      "scores_url": "https://huggingface.co/datasets/Kazuki1450/pb-traj-astra_6_3_high/resolve/b3c4a246ff787975dbafefe4a853cefe7ed0744e/scores.csv",
+      "summary_url": "https://huggingface.co/datasets/Kazuki1450/pb-traj-astra_6_3_high/resolve/b3c4a246ff787975dbafefe4a853cefe7ed0744e/summary.csv",
+      "grading_provenance_url": "https://huggingface.co/datasets/Kazuki1450/pb-traj-astra_6_3_high/resolve/b3c4a246ff787975dbafefe4a853cefe7ed0744e/grading-provenance.json",
+      "complete_evaluations": 330,
+      "publication_manifest_url": "https://huggingface.co/datasets/Kazuki1450/pb-traj-astra_6_3_high/resolve/b3c4a246ff787975dbafefe4a853cefe7ed0744e/publication-manifest.json",
+      "submission_anonymous_verification": {
+        "codegen/abishekvashok__cmatrix.5c082c6/submission.tar.gz": {
+          "status": 200,
+          "cors": "*",
+          "url": "https://huggingface.co/datasets/Kazuki1450/pb-traj-astra_6_3_high/resolve/b3c4a246ff787975dbafefe4a853cefe7ed0744e/codegen/abishekvashok__cmatrix.5c082c6/submission.tar.gz"
+        },
+        "testgen/abishekvashok__cmatrix.5c082c6/tests.tar.gz": {
+          "status": 200,
+          "cors": "*",
+          "url": "https://huggingface.co/datasets/Kazuki1450/pb-traj-astra_6_3_high/resolve/b3c4a246ff787975dbafefe4a853cefe7ed0744e/testgen/abishekvashok__cmatrix.5c082c6/tests.tar.gz"
+        }
+      },
+      "testgen_archive_url": "https://huggingface.co/datasets/Kazuki1450/pb-traj-astra_6_3_high/resolve/b3c4a246ff787975dbafefe4a853cefe7ed0744e/testgen/{instance_id}/tests.tar.gz"
+    },
+    {
+      "configuration_id": "astra63-xhigh",
+      "model": "gpt-6.3-astra",
+      "model_label": "GPT 6.3 Astra (xhigh)",
+      "website_run_id": "gpt-6.3-astra_xhigh",
+      "reasoning": "xhigh",
+      "repo_id": "Kazuki1450/pb-traj-astra_6_3_xhigh",
+      "revision": "d2494f436800897349da8b12dc4697b2b644481c",
+      "public": true,
+      "dataset_url": "https://huggingface.co/datasets/Kazuki1450/pb-traj-astra_6_3_xhigh",
+      "codegen_trajectory_url": "https://huggingface.co/datasets/Kazuki1450/pb-traj-astra_6_3_xhigh/resolve/d2494f436800897349da8b12dc4697b2b644481c/codegen/{instance_id}/traj.json",
+      "testgen_trajectory_url": "https://huggingface.co/datasets/Kazuki1450/pb-traj-astra_6_3_xhigh/resolve/d2494f436800897349da8b12dc4697b2b644481c/testgen/{instance_id}/{instance_id}.traj.json",
+      "anonymous_verification": {
+        "status": 200,
+        "cors": "https://testsuitebench.com",
+        "url": "https://huggingface.co/datasets/Kazuki1450/pb-traj-astra_6_3_xhigh/resolve/d2494f436800897349da8b12dc4697b2b644481c/codegen/abishekvashok__cmatrix.5c082c6/traj.json"
+      },
+      "verified_files": 330,
+      "submission_revision": "d2494f436800897349da8b12dc4697b2b644481c",
+      "codegen_submission_url": "https://huggingface.co/datasets/Kazuki1450/pb-traj-astra_6_3_xhigh/resolve/d2494f436800897349da8b12dc4697b2b644481c/codegen/{instance_id}/submission.tar.gz",
+      "testgen_submission_url": "https://huggingface.co/datasets/Kazuki1450/pb-traj-astra_6_3_xhigh/resolve/d2494f436800897349da8b12dc4697b2b644481c/testgen/{instance_id}/tests.tar.gz",
+      "verified_submission_archives": 330,
+      "scores_url": "https://huggingface.co/datasets/Kazuki1450/pb-traj-astra_6_3_xhigh/resolve/d2494f436800897349da8b12dc4697b2b644481c/scores.csv",
+      "summary_url": "https://huggingface.co/datasets/Kazuki1450/pb-traj-astra_6_3_xhigh/resolve/d2494f436800897349da8b12dc4697b2b644481c/summary.csv",
+      "grading_provenance_url": "https://huggingface.co/datasets/Kazuki1450/pb-traj-astra_6_3_xhigh/resolve/d2494f436800897349da8b12dc4697b2b644481c/grading-provenance.json",
+      "complete_evaluations": 330,
+      "publication_manifest_url": "https://huggingface.co/datasets/Kazuki1450/pb-traj-astra_6_3_xhigh/resolve/d2494f436800897349da8b12dc4697b2b644481c/publication-manifest.json",
+      "submission_anonymous_verification": {
+        "codegen/abishekvashok__cmatrix.5c082c6/submission.tar.gz": {
+          "status": 200,
+          "cors": "*",
+          "url": "https://huggingface.co/datasets/Kazuki1450/pb-traj-astra_6_3_xhigh/resolve/d2494f436800897349da8b12dc4697b2b644481c/codegen/abishekvashok__cmatrix.5c082c6/submission.tar.gz"
+        },
+        "testgen/abishekvashok__cmatrix.5c082c6/tests.tar.gz": {
+          "status": 200,
+          "cors": "*",
+          "url": "https://huggingface.co/datasets/Kazuki1450/pb-traj-astra_6_3_xhigh/resolve/d2494f436800897349da8b12dc4697b2b644481c/testgen/abishekvashok__cmatrix.5c082c6/tests.tar.gz"
+        }
+      },
+      "testgen_archive_url": "https://huggingface.co/datasets/Kazuki1450/pb-traj-astra_6_3_xhigh/resolve/d2494f436800897349da8b12dc4697b2b644481c/testgen/{instance_id}/tests.tar.gz"
     }
   ],
   "instances": 165,
   "notes": [
-    "Revision-pinned public trajectory URLs for the 17 leaderboard configurations.",
-    "No evaluation records, generated archives, or score CSVs are included in this index."
+    "Revision-pinned public trajectory and submission URLs for the 21 leaderboard configurations."
   ]
 };
